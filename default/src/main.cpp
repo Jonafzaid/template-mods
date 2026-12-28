@@ -79,14 +79,12 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
         float m_interval = 15.0f;
         float m_effectClock = 0.0f;
         float m_subTimer = 0.0f;
-
         bool m_drunkCam = false;
         bool m_dvdMode = false;
         float m_dvdX = 0.0f;
         float m_dvdY = 0.0f;
         float m_dvdVX = 90.0f;
         float m_dvdVY = 70.0f;
-
         bool m_unstableGrav = false;
         bool m_rainbowIcon = false;
         bool m_permaQuake = false;
@@ -144,16 +142,9 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
         m_fields->m_effectClock += dt;
         m_fields->m_subTimer += dt;
 
-        if (m_fields->m_drunkCam) {
-            this->setRotation(std::sin(m_fields->m_effectClock * 3.0f) * 14.0f);
-        }
-        if (m_fields->m_spin360) {
-            this->setRotation(this->getRotation() + 45.0f * dt);
-        }
-        if (m_fields->m_breathZoom) {
-            float z = 1.0f + std::sin(m_fields->m_effectClock * 2.5f) * 0.35f;
-            this->setScale(z);
-        }
+        if (m_fields->m_drunkCam) this->setRotation(std::sin(m_fields->m_effectClock * 3.0f) * 14.0f);
+        if (m_fields->m_spin360) this->setRotation(this->getRotation() + 45.0f * dt);
+        if (m_fields->m_breathZoom) this->setScale(1.0f + std::sin(m_fields->m_effectClock * 2.5f) * 0.35f);
         if (m_fields->m_jellyScreen) {
             this->setScaleX(1.0f + std::sin(m_fields->m_effectClock * 5.0f) * 0.25f);
             this->setScaleY(1.0f + std::cos(m_fields->m_effectClock * 5.0f) * 0.25f);
@@ -171,18 +162,12 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
             GLubyte b = (GLubyte)((std::sin(m_fields->m_effectClock * 6.0f + 4.0f) + 1.0f) * 127);
             m_player1->setColor({r, g, b});
         }
-        if (m_fields->m_permaQuake) {
-            this->shakeCamera(0.15f, 6.0f, 0.0f);
-        }
+        if (m_fields->m_permaQuake) this->shakeCamera(0.15f, 6.0f, 0.0f);
 
         if (m_fields->m_subTimer >= 1.0f) {
             m_fields->m_subTimer = 0.0f;
-            if (m_fields->m_blinkPlayer) {
-                m_player1->setVisible(!m_player1->isVisible());
-            }
-            if (m_fields->m_soundLoop) {
-                GameSoundManager::sharedManager()->playEffect("playSound_01.ogg");
-            }
+            if (m_fields->m_blinkPlayer) m_player1->setVisible(!m_player1->isVisible());
+            if (m_fields->m_soundLoop) FMODAudioEngine::sharedEngine()->playEffect("playSound_01.ogg");
             if (m_fields->m_unstableGrav && ((int)m_fields->m_effectClock % 2 == 0)) {
                 m_player1->flipGravity(!m_player1->m_isUpsideDown, true);
             }
@@ -233,9 +218,10 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
             case 27: m_player1->setVisible(false); msg = "¡Fantasma Total (Invisible)!"; break;
             case 28: m_player1->setOpacity(65); msg = "¡Modo Espectro!"; break;
             case 29: m_player1->toggleFlyMode(true, true); msg = "¡Modo Nave!"; break;
-            case 30: m_player1->toggleRollMode(true, true); msg = "¡Modo Bola!"; break;case 31: m_player1->toggleBirdMode(true, true); msg = "¡Modo UFO!"; break;
-case 32: m_player1->toggleDartMode(true, true); msg = "¡Modo Wave!"; break;
-case 33: m_player1->toggleRobotMode(true, true); msg = "¡Modo Robot!"; break;
+            case 30: m_player1->toggleRollMode(true, true); msg = "¡Modo Bola!"; break;
+            case 31: m_player1->toggleBirdMode(true, true); msg = "¡Modo UFO!"; break;
+            case 32: m_player1->toggleDartMode(true, true); msg = "¡Modo Wave!"; break;
+            case 33: m_player1->toggleRobotMode(true, true); msg = "¡Modo Robot!"; break;
 case 34: m_player1->toggleSpiderMode(true, true); msg = "¡Modo Araña!"; break;
 case 35: m_player1->toggleSwingMode(true, true); msg = "¡Modo Swing (2.2)!"; break;
 case 36:
@@ -259,13 +245,13 @@ case 49: m_player1->releaseButton(PlayerButton::Jump); msg = "¡Soltar Todo!"; b
 case 50: m_player1->m_yVelocity = 16.0f; msg = "¡Impulso Supersónico!"; break;
 case 51: m_player1->m_yVelocity = -18.0f; msg = "¡Caída Libre!"; break;
 case 52: m_player1->m_yVelocity = -25.0f; msg = "¡Orbe Negro Falso!"; break;
-case 53: GameSoundManager::sharedManager()->playEffect("explode_11.ogg"); msg = "¡Susto de Muerte!"; break;
-case 54: GameSoundManager::sharedManager()->playEffect("coin.ogg"); msg = "¡Moneda Secreta Falsa!"; break;
-case 55: GameSoundManager::sharedManager()->playEffect("secretKey.ogg"); msg = "¡Llave Secreta Falsa!"; break;
-case 56: GameSoundManager::sharedManager()->playEffect("chest07.ogg"); msg = "¡Cofre Abierto!"; break;
+case 53: FMODAudioEngine::sharedEngine()->playEffect("explode_11.ogg"); msg = "¡Susto de Muerte!"; break;
+case 54: FMODAudioEngine::sharedEngine()->playEffect("coin.ogg"); msg = "¡Moneda Secreta Falsa!"; break;
+case 55: FMODAudioEngine::sharedEngine()->playEffect("secretKey.ogg"); msg = "¡Llave Secreta Falsa!"; break;
+case 56: FMODAudioEngine::sharedEngine()->playEffect("chest07.ogg"); msg = "¡Cofre Abierto!"; break;
 case 57: m_fields->m_soundLoop = true; msg = "¡Sonido de Orbe en Loop!"; break;
-case 58: GameSoundManager::sharedManager()->m_sfxVolume = 0.0f; msg = "¡Silencio Incómodo!"; break;
-case 59: GameSoundManager::sharedManager()->m_sfxVolume = 1.0f; msg = "¡Volumen al Máximo!"; break;
+case 58: FMODAudioEngine::sharedEngine()->setEffectsVolume(0.0f); msg = "¡Silencio Incómodo!"; break;
+case 59: FMODAudioEngine::sharedEngine()->setEffectsVolume(1.0f); msg = "¡Volumen al Máximo!"; break;
 case 60: m_player1->toggleRollMode(true, true); m_player1->setVisible(false); msg = "¡Ícono Invisibola!"; break;
 case 61: m_player1->toggleDartMode(true, true); m_player1->setScale(2.0f); msg = "¡Wave Gigante!"; break;
 case 62: m_player1->toggleFlyMode(true, true); m_player1->setScale(0.4f); msg = "¡Nave Microscópica!"; break;
@@ -312,3 +298,7 @@ case 102: m_fields->m_dvdMode = false; this->setPosition({0.0f, 0.0f}); msg = "�
 case 103: ChaosState::resetAll(); msg = "¡Controles Restaurados!"; break;
 case 104: m_fields->m_jellyScreen = false; m_fields->m_breathZoom = false; this->setScale(1.0f); msg = "¡Purificación Visual!"; break;
 case 105: m_fields->m_interval = 15.0f; cleanAllEffects(); msg = "¡LIMPIEZA TOTAL!"; break;
+}
+Notification::create(msg, NotificationIcon::Info, 1.8f)->show();
+}
+};

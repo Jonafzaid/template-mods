@@ -1,117 +1,314 @@
-{%- if comments -%}
-/**
- * Include the Geode headers.
- */
-{% endif -%}
 #include <Geode/Geode.hpp>
-{% if comments %}
-/**
- * Brings cocos2d and all Geode namespaces to the current scope.
- */
-{%- endif %}
+#include <Geode/modify/PlayLayer.hpp>
+#include <Geode/modify/PlayerObject.hpp>
+#include <random>
+#include <cmath>
+#include <string>
+
 using namespace geode::prelude;
-{% if comments %}
-/**
- * `$modify` lets you extend and modify GD's classes.
- * To hook a function in Geode, simply $modify the class
- * and write a new function definition with the signature of
- * the function you want to hook.
- *
- * Here we use the overloaded `$modify` macro to set our own class name,
- * so that we can use it for button callbacks.
- *
- * Notice the header being included, you *must* include the header for
- * the class you are modifying, or you will get a compile error.
- *
- * Another way you could do this is like this:
- *
- * struct MyMenuLayer : Modify<MyMenuLayer, MenuLayer> {};
- */
-{%- endif %}
-#include <Geode/modify/MenuLayer.hpp>
-class $modify(MyMenuLayer, MenuLayer) {
-{%- if comments %}
-	/**
-	 * Typically classes in GD are initialized using the `init` function, (though not always!),
-	 * so here we use it to add our own button to the bottom menu.
-	 *
-	 * Note that for all hooks, your signature has to *match exactly*,
-	 * `void init()` would not place a hook!
-	*/
-{%- endif %}
-	bool init() {
-{%- if comments %}
-		/**
-		 * We call the original init function so that the
-		 * original class is properly initialized.
-		 */
-{%- endif %}
-		if (!MenuLayer::init()) {
-			return false;
-		}
-{% if comments %}
-		/**
-		 * You can use methods from the `geode::log` namespace to log messages to the console,
-		 * being useful for debugging and such. See this page for more info about logging:
-		 * https://docs.geode-sdk.org/tutorials/logging
-		*/
-{%- endif %}
-		log::debug("Hello from my MenuLayer::init hook! This layer has {} children.", this->getChildrenCount());
-{% if comments %}
-		/**
-		 * See this page for more info about buttons
-		 * https://docs.geode-sdk.org/tutorials/buttons
-		*/
-{%- endif %}
-		auto myButton = CCMenuItemSpriteExtra::create(
-			CCSprite::createWithSpriteFrameName("GJ_likeBtn_001.png"),
-			this,
-{%- if comments %}
-			/**
-			 * Here we use the name we set earlier for our modify class.
-			*/
-{%- endif %}
-			menu_selector(MyMenuLayer::onMyButton)
-		);
-{% if comments %}
-		/**
-		 * Here we access the `bottom-menu` node by its ID, and add our button to it.
-		 * Node IDs are a Geode feature, see this page for more info about it:
-		 * https://docs.geode-sdk.org/tutorials/nodetree
-		*/
-{%- endif %}
-		auto menu = this->getChildByID("bottom-menu");
-		menu->addChild(myButton);
-{% if comments %}
-		/**
-		 * The `_spr` string literal operator just prefixes the string with
-		 * your mod id followed by a slash. This is good practice for setting your own node ids.
-		*/
-{%- endif %}
-		myButton->setID("my-button"_spr);
-{% if comments %}
-		/**
-		 * We update the layout of the menu to ensure that our button is properly placed.
-		 * This is yet another Geode feature, see this page for more info about it:
-		 * https://docs.geode-sdk.org/tutorials/layouts
-		*/
-{%- endif %}
-		menu->updateLayout();
-{% if comments %}
-		/**
-		 * We return `true` to indicate that the class was properly initialized.
-		 */
-{%- endif %}
-		return true;
-	}
-{% if comments %}
-	/**
-	 * This is the callback function for the button we created earlier.
-	 * The signature for button callbacks must always be the same,
-	 * return type `void` and taking a `CCObject*`.
-	*/
-{%- endif %}
-	void onMyButton(CCObject*) {
-		FLAlertLayer::create("Geode", "Hello from my custom mod!", "OK")->show();
-	}
+
+namespace ChaosState {
+    bool crazyClickMove = false;
+    bool randomVehicleOnJump = false;
+    bool cursedSpiderClick = false;
+    bool shakeOnJump = false;
+    bool colorOnJump = false;
+    bool rotateOnJump = false;
+    bool zoomOnJump = false;
+    bool chameleonJump = false;
+
+    void resetAll() {
+        crazyClickMove = false;
+        randomVehicleOnJump = false;
+        cursedSpiderClick = false;
+        shakeOnJump = false;
+        colorOnJump = false;
+        rotateOnJump = false;
+        zoomOnJump = false;
+        chameleonJump = false;
+    }
+}
+
+class $modify(ChaosPlayer, PlayerObject) {
+    void pushButton(PlayerButton btn) {
+        PlayerObject::pushButton(btn);
+        if (btn != PlayerButton::Jump) return;
+
+        static std::random_device rd;
+        static std::mt19937 gen(rd());
+
+        if (ChaosState::crazyClickMove) {
+            std::uniform_real_distribution<float> impulse(-12.0f, 18.0f);
+            this->m_yVelocity += impulse(gen);
+        }
+        if (ChaosState::cursedSpiderClick) {
+            this->spiderTestJump(true);
+        }
+        if (ChaosState::colorOnJump) {
+            std::uniform_int_distribution<int> col(0, 255);
+            this->setColor({(GLubyte)col(gen), (GLubyte)col(gen), (GLubyte)col(gen)});
+        }
+        if (ChaosState::chameleonJump) {
+            this->setOpacity(this->getOpacity() > 100 ? 40 : 255);
+        }
+        if (ChaosState::randomVehicleOnJump) {
+            std::uniform_int_distribution<int> veh(1, 7);
+            int v = veh(gen);
+            if (v == 1) this->toggleFlyMode(true, true);
+            else if (v == 2) this->toggleRollMode(true, true);
+            else if (v == 3) this->toggleBirdMode(true, true);
+            else if (v == 4) this->toggleDartMode(true, true);
+            else if (v == 5) this->toggleRobotMode(true, true);
+            else if (v == 6) this->toggleSpiderMode(true, true);
+            else this->toggleSwingMode(true, true);
+        }
+        if (auto pl = PlayLayer::get()) {
+            if (ChaosState::shakeOnJump) pl->shakeCamera(0.25f, 10.0f, 0.0f);
+            if (ChaosState::rotateOnJump) pl->setRotation(pl->getRotation() + 15.0f);
+            if (ChaosState::zoomOnJump) {
+                std::uniform_real_distribution<float> zm(0.7f, 1.5f);
+                pl->setScale(zm(gen));
+            }
+        }
+    }
 };
+
+class $modify(MegaChaosPlayLayer, PlayLayer) {
+    struct Fields {
+        float m_timer = 0.0f;
+        float m_interval = 15.0f;
+        float m_effectClock = 0.0f;
+        float m_subTimer = 0.0f;
+
+        bool m_drunkCam = false;
+        bool m_dvdMode = false;
+        float m_dvdX = 0.0f;
+        float m_dvdY = 0.0f;
+        float m_dvdVX = 90.0f;
+        float m_dvdVY = 70.0f;
+
+        bool m_unstableGrav = false;
+        bool m_rainbowIcon = false;
+        bool m_permaQuake = false;
+        bool m_breathZoom = false;
+        bool m_spin360 = false;
+        bool m_jellyScreen = false;
+        bool m_blinkPlayer = false;
+        bool m_soundLoop = false;
+    };
+
+    void resetLevel() {
+        PlayLayer::resetLevel();
+        cleanAllEffects();
+    }
+
+    void onQuit() {
+        cleanAllEffects();
+        PlayLayer::onQuit();
+    }
+
+    void cleanAllEffects() {
+        ChaosState::resetAll();
+        m_fields->m_drunkCam = false;
+        m_fields->m_dvdMode = false;
+        m_fields->m_unstableGrav = false;
+        m_fields->m_rainbowIcon = false;
+        m_fields->m_permaQuake = false;
+        m_fields->m_breathZoom = false;
+        m_fields->m_spin360 = false;
+        m_fields->m_jellyScreen = false;
+        m_fields->m_blinkPlayer = false;
+        m_fields->m_soundLoop = false;
+
+        this->setRotation(0.0f);
+        this->setScale(1.0f);
+        this->setSkewX(0.0f);
+        this->setSkewY(0.0f);
+        this->setPosition({0.0f, 0.0f});
+        CCDirector::get()->getScheduler()->setTimeScale(1.0f);
+
+        if (m_player1) {
+            m_player1->setVisible(true);
+            m_player1->setOpacity(255);
+            m_player1->setScaleX(1.0f);
+            m_player1->setScaleY(1.0f);
+            m_player1->setRotation(0.0f);
+            m_player1->m_gravityMod = 1.0f;
+        }
+    }
+
+    void update(float dt) {
+        PlayLayer::update(dt);
+        if (m_isPaused || !m_player1 || m_player1->m_isDead) return;
+
+        m_fields->m_effectClock += dt;
+        m_fields->m_subTimer += dt;
+
+        if (m_fields->m_drunkCam) {
+            this->setRotation(std::sin(m_fields->m_effectClock * 3.0f) * 14.0f);
+        }
+        if (m_fields->m_spin360) {
+            this->setRotation(this->getRotation() + 45.0f * dt);
+        }
+        if (m_fields->m_breathZoom) {
+            float z = 1.0f + std::sin(m_fields->m_effectClock * 2.5f) * 0.35f;
+            this->setScale(z);
+        }
+        if (m_fields->m_jellyScreen) {
+            this->setScaleX(1.0f + std::sin(m_fields->m_effectClock * 5.0f) * 0.25f);
+            this->setScaleY(1.0f + std::cos(m_fields->m_effectClock * 5.0f) * 0.25f);
+        }
+        if (m_fields->m_dvdMode) {
+            m_fields->m_dvdX += m_fields->m_dvdVX * dt;
+            m_fields->m_dvdY += m_fields->m_dvdVY * dt;
+            if (m_fields->m_dvdX > 110.0f || m_fields->m_dvdX < -110.0f) m_fields->m_dvdVX *= -1.0f;
+            if (m_fields->m_dvdY > 65.0f || m_fields->m_dvdY < -65.0f) m_fields->m_dvdVY *= -1.0f;
+            this->setPosition({m_fields->m_dvdX, m_fields->m_dvdY});
+        }
+        if (m_fields->m_rainbowIcon) {
+            GLubyte r = (GLubyte)((std::sin(m_fields->m_effectClock * 6.0f) + 1.0f) * 127);
+            GLubyte g = (GLubyte)((std::sin(m_fields->m_effectClock * 6.0f + 2.0f) + 1.0f) * 127);
+            GLubyte b = (GLubyte)((std::sin(m_fields->m_effectClock * 6.0f + 4.0f) + 1.0f) * 127);
+            m_player1->setColor({r, g, b});
+        }
+        if (m_fields->m_permaQuake) {
+            this->shakeCamera(0.15f, 6.0f, 0.0f);
+        }
+
+        if (m_fields->m_subTimer >= 1.0f) {
+            m_fields->m_subTimer = 0.0f;
+            if (m_fields->m_blinkPlayer) {
+                m_player1->setVisible(!m_player1->isVisible());
+            }
+            if (m_fields->m_soundLoop) {
+                GameSoundManager::sharedManager()->playEffect("playSound_01.ogg");
+            }
+            if (m_fields->m_unstableGrav && ((int)m_fields->m_effectClock % 2 == 0)) {
+                m_player1->flipGravity(!m_player1->m_isUpsideDown, true);
+            }
+        }
+
+        m_fields->m_timer += dt;
+        if (m_fields->m_timer >= m_fields->m_interval) {
+            m_fields->m_timer = 0.0f;
+            triggerIngeniousEffect();
+        }
+    }
+
+    void triggerIngeniousEffect() {
+        static std::random_device rd;
+        static std::mt19937 gen(rd());
+        std::uniform_int_distribution<> dist(1, 105);
+
+        int id = dist(gen);
+        std::string msg = "Efecto #" + std::to_string(id);
+
+        switch (id) {
+            case 1: this->setScaleX(0.42f); this->setScaleY(1.0f); msg = "¡Modo TikTok Vertical!"; break;
+            case 2: this->setScaleX(1.0f); this->setScaleY(0.55f); msg = "¡Modo Cine Panorámico!"; break;
+            case 3: this->setScale(0.45f); this->setPosition({-130.0f, -70.0f}); m_player1->setColor({155, 188, 15}); msg = "¡Modo Game Boy!"; break;
+            case 4: this->setScale(0.55f); m_fields->m_dvdMode = true; msg = "¡Protector de Pantalla DVD!"; break;
+            case 5: ChaosState::crazyClickMove = true; msg = "¡Cubo Loco al hacer clic!"; break;
+            case 6: m_fields->m_unstableGrav = true; msg = "¡Gravedad Inestable cada 2s!"; break;
+            case 7: ChaosState::randomVehicleOnJump = true; msg = "¡Ruleta de Vehículos al saltar!"; break;
+            case 8: ChaosState::cursedSpiderClick = true; msg = "¡Controles Malditos (Araña al clic)!"; break;
+            case 9: m_player1->setScale(2.3f); msg = "¡Ícono Gigante!"; break;
+            case 10: m_player1->setScale(0.35f); msg = "¡Ícono Microscópico!"; break;
+            case 11: m_player1->setScaleX(1.8f); m_player1->setScaleY(0.4f); msg = "¡Ícono Panqueque!"; break;
+            case 12: m_player1->setScaleX(0.4f); m_player1->setScaleY(1.9f); msg = "¡Ícono Fideo!"; break;
+            case 13: m_fields->m_rainbowIcon = true; msg = "¡Disco 80s Arcoíris!"; break;
+            case 14: m_fields->m_permaQuake = true; msg = "¡Terremoto Continuo!"; break;
+            case 15: m_fields->m_drunkCam = true; msg = "¡Cámara Borracha!"; break;
+            case 16: m_fields->m_breathZoom = true; msg = "¡Zoom Respiración!"; break;
+            case 17: m_fields->m_spin360 = true; msg = "¡Giroscopio Roto 360°!"; break;
+            case 18: this->setScale(2.2f); msg = "¡Visión de Túnel!"; break;
+            case 19: this->setScale(0.4f); msg = "¡Vista Satelital!"; break;
+            case 20: this->setScaleX(-1.0f); msg = "¡Modo Espejo Horizontal!"; break;
+            case 21: this->setScaleY(-1.0f); msg = "¡Modo Espejo Vertical!"; break;
+            case 22: this->setRotation(180.0f); msg = "¡Pantalla de Cabeza!"; break;
+            case 23: this->setRotation(90.0f); msg = "¡Modo Cuello Torcido (90°)!"; break;
+            case 24: this->setSkewX(22.0f); msg = "¡Perspectiva Star Wars!"; break;
+            case 25: m_fields->m_jellyScreen = true; msg = "¡Efecto Gelatina!"; break;
+            case 26: m_fields->m_blinkPlayer = true; msg = "¡Apagón Intermitente!"; break;
+            case 27: m_player1->setVisible(false); msg = "¡Fantasma Total (Invisible)!"; break;
+            case 28: m_player1->setOpacity(65); msg = "¡Modo Espectro!"; break;
+            case 29: m_player1->toggleFlyMode(true, true); msg = "¡Modo Nave!"; break;
+            case 30: m_player1->toggleRollMode(true, true); msg = "¡Modo Bola!"; break;case 31: m_player1->toggleBirdMode(true, true); msg = "¡Modo UFO!"; break;
+case 32: m_player1->toggleDartMode(true, true); msg = "¡Modo Wave!"; break;
+case 33: m_player1->toggleRobotMode(true, true); msg = "¡Modo Robot!"; break;
+case 34: m_player1->toggleSpiderMode(true, true); msg = "¡Modo Araña!"; break;
+case 35: m_player1->toggleSwingMode(true, true); msg = "¡Modo Swing (2.2)!"; break;
+case 36:
+m_player1->toggleFlyMode(false, false); m_player1->toggleRollMode(false, false);
+m_player1->toggleBirdMode(false, false); m_player1->toggleDartMode(false, false);
+m_player1->toggleRobotMode(false, false); m_player1->toggleSpiderMode(false, false);
+m_player1->toggleSwingMode(false, false); msg = "¡Volver a Cubo Clásico!"; break;
+case 37: this->toggleDualMode(nullptr, true, m_player1, true); msg = "¡Modo Dual!"; break;
+case 38: this->toggleDualMode(nullptr, false, m_player1, true); msg = "¡Quitar Modo Dual!"; break;
+case 39: m_player1->togglePlayerScale(true, true); msg = "¡Modo Mini!"; break;
+case 40: m_player1->togglePlayerScale(false, true); msg = "¡Tamaño Normal!"; break;
+case 41: m_player1->flipGravity(!m_player1->m_isUpsideDown, true); msg = "¡Invertir Gravedad!"; break;
+case 42: CCDirector::get()->getScheduler()->setTimeScale(0.5f); msg = "¡Cámara Lenta Matrix (0.5x)!"; break;
+case 43: CCDirector::get()->getScheduler()->setTimeScale(0.7f); msg = "¡Modo Tortuga (0.7x)!"; break;
+case 44: CCDirector::get()->getScheduler()->setTimeScale(1.5f); msg = "¡Turbo 1.5x!"; break;
+case 45: CCDirector::get()->getScheduler()->setTimeScale(2.0f); msg = "¡Hipervelocidad 2.0x!"; break;
+case 46: CCDirector::get()->getScheduler()->setTimeScale(1.0f); msg = "¡Velocidad Normal (1.0x)!"; break;
+case 47: this->pauseGame(false); msg = "¡Pausa Táctica!"; break;
+case 48: m_player1->pushButton(PlayerButton::Jump); msg = "¡Salto Automático!"; break;
+case 49: m_player1->releaseButton(PlayerButton::Jump); msg = "¡Soltar Todo!"; break;
+case 50: m_player1->m_yVelocity = 16.0f; msg = "¡Impulso Supersónico!"; break;
+case 51: m_player1->m_yVelocity = -18.0f; msg = "¡Caída Libre!"; break;
+case 52: m_player1->m_yVelocity = -25.0f; msg = "¡Orbe Negro Falso!"; break;
+case 53: GameSoundManager::sharedManager()->playEffect("explode_11.ogg"); msg = "¡Susto de Muerte!"; break;
+case 54: GameSoundManager::sharedManager()->playEffect("coin.ogg"); msg = "¡Moneda Secreta Falsa!"; break;
+case 55: GameSoundManager::sharedManager()->playEffect("secretKey.ogg"); msg = "¡Llave Secreta Falsa!"; break;
+case 56: GameSoundManager::sharedManager()->playEffect("chest07.ogg"); msg = "¡Cofre Abierto!"; break;
+case 57: m_fields->m_soundLoop = true; msg = "¡Sonido de Orbe en Loop!"; break;
+case 58: GameSoundManager::sharedManager()->m_sfxVolume = 0.0f; msg = "¡Silencio Incómodo!"; break;
+case 59: GameSoundManager::sharedManager()->m_sfxVolume = 1.0f; msg = "¡Volumen al Máximo!"; break;
+case 60: m_player1->toggleRollMode(true, true); m_player1->setVisible(false); msg = "¡Ícono Invisibola!"; break;
+case 61: m_player1->toggleDartMode(true, true); m_player1->setScale(2.0f); msg = "¡Wave Gigante!"; break;
+case 62: m_player1->toggleFlyMode(true, true); m_player1->setScale(0.4f); msg = "¡Nave Microscópica!"; break;
+case 63: m_player1->spiderTestJump(true); m_player1->spiderTestJump(true); msg = "¡Araña Loca!"; break;
+case 64: m_player1->m_gravityMod = 0.5f; msg = "¡Gravedad Lunar!"; break;
+case 65: m_player1->m_gravityMod = 1.8f; msg = "¡Gravedad de Júpiter!"; break;
+case 66: m_player1->m_gravityMod = 1.0f; msg = "¡Gravedad Normal!"; break;
+case 67: this->setPosition({-90.0f, 0.0f}); msg = "¡Cámara Adelantada!"; break;
+case 68: this->setPosition({110.0f, 0.0f}); msg = "¡Cámara Atrasada (Cuidado)!"; break;
+case 69: ChaosState::shakeOnJump = true; msg = "¡Pantalla Temblorosa al Saltar!"; break;
+case 70: ChaosState::colorOnJump = true; msg = "¡Cambio de Color al Saltar!"; break;
+case 71: ChaosState::rotateOnJump = true; msg = "¡Rotación al Saltar (+15°)!"; break;
+case 72: ChaosState::zoomOnJump = true; msg = "¡Zoom al Saltar!"; break;
+case 73: ChaosState::chameleonJump = true; msg = "¡Ícono Camaleón al Saltar!"; break;
+case 74: m_player1->toggleGhostEffect(GhostType::Enabled); msg = "¡Estela Fantasma Activada!"; break;
+case 75: m_player1->toggleGhostEffect(GhostType::Disabled); msg = "¡Estela Fantasma Desactivada!"; break;
+case 76: m_player1->setColor({255, 60, 0}); msg = "¡Fuego en el Ícono!"; break;
+case 77: m_player1->setColor({0, 240, 255}); msg = "¡Hielo en el Ícono!"; break;
+case 78: m_player1->setColor({0, 0, 0}); msg = "¡Modo Sombra!"; break;
+case 79: m_player1->setColor({255, 215, 0}); msg = "¡Modo Oro!"; break;
+case 80: m_player1->setColor({255, 255, 255}); msg = "¡Color Original!"; break;
+case 81: this->setRotation(180.0f); this->setScaleX(-1.0f); msg = "¡Pantalla Invertida + Espejo!"; break;
+case 82: m_player1->toggleDartMode(true, true); m_player1->togglePlayerScale(true, true); CCDirector::get()->getScheduler()->setTimeScale(1.5f); msg = "¡Combo Hardcore: Mini Wave 1.5x!"; break;
+case 83: m_player1->toggleFlyMode(true, true); m_player1->setScale(1.8f); m_player1->flipGravity(true, true); msg = "¡Nave Gigante Invertida!"; break;
+case 84: m_player1->toggleRobotMode(true, true); m_player1->m_gravityMod = 0.45f; msg = "¡Robot Lunar!"; break;
+case 85: this->toggleDualMode(nullptr, true, m_player1, true); m_fields->m_drunkCam = true; msg = "¡Dual + Cámara Borracha!"; break;
+case 86: this->setRotation(25.0f); msg = "¡Pantalla Inclinada 25°!"; break;
+case 87: this->setRotation(-25.0f); msg = "¡Pantalla Inclinada -25°!"; break;
+case 88: this->setRotation(45.0f); msg = "¡Jugando en Diagonal (45°)!"; break;
+case 89: this->setSkewX(15.0f); this->setSkewY(15.0f); msg = "¡Deformación Rombo!"; break;
+case 90: this->setSkewY(-18.0f); msg = "¡Pantalla Chueca!"; break;
+case 91: this->shakeCamera(1.0f, 12.0f, 0.0f); msg = "¡Mini Terremoto!"; break;
+case 92: this->shakeCamera(3.0f, 18.0f, 0.0f); msg = "¡Mega Terremoto!"; break;
+case 93: m_fields->m_interval = 5.0f; msg = "¡Frenesí: Siguiente efecto en 5s!"; break;
+case 94: m_fields->m_interval = 3.0f; msg = "¡Modo Metralleta: Efecto en 3s!"; break;
+case 95: m_fields->m_interval = 25.0f; msg = "¡Respiro de 25 Segundos!"; break;
+case 96: CCDirector::get()->getScheduler()->setTimeScale(0.05f); msg = "¡Micro-Lag Falso!"; break;
+case 97: CCDirector::get()->getScheduler()->setTimeScale(1.8f); msg = "¡Acelerón Súbito (1.8x)!"; break;
+case 98: m_player1->setScaleX(-1.0f); msg = "¡Ícono Mirando Hacia Atrás!"; break;
+case 99: m_player1->setScaleY(-1.0f); msg = "¡Ícono Boca Abajo!"; break;
+case 100: m_player1->setScaleX(1.0f); m_player1->setScaleY(1.0f); m_player1->setScale(1.0f); msg = "¡Forma del Ícono Restaurada!"; break;
+case 101: m_fields->m_drunkCam = false; m_fields->m_spin360 = false; this->setRotation(0.0f); this->setSkewX(0.0f); this->setSkewY(0.0f); msg = "¡Cámara Enderezada!"; break;
+case 102: m_fields->m_dvdMode = false; this->setPosition({0.0f, 0.0f}); msg = "¡Cámara Centrada!"; break;
+case 103: ChaosState::resetAll(); msg = "¡Controles Restaurados!"; break;
+case 104: m_fields->m_jellyScreen = false; m_fields->m_breathZoom = false; this->setScale(1.0f); msg = "¡Purificación Visual!"; break;
+case 105: m_fields->m_interval = 15.0f; cleanAllEffects(); msg = "¡LIMPIEZA TOTAL!"; break;

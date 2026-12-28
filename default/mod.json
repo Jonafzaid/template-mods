@@ -8,7 +8,33 @@
 	},
 	"id": "jonafzaid.mega-chaos-gd",
 	"name": "Mega Chaos GD",
-	"version": "v1.0.0",
+	"version": "v1.0.1",
 	"developer": "Jonafzaid",
-	"description": "105 efectos aleatorios cada 15 segundos en Geometry Dash"
+	"description": "105 efectos aleatorios en Geometry Dash",
+	"settings": {
+		"enabled": {
+			"type": "bool",
+			"name": "Activar Mod",
+			"description": "Enciende o apaga los efectos aleatorios",
+			"default": true
+		},
+		"cooldown": {
+			"type": "float",
+			"name": "Tiempo entre efectos (segundos)",
+			"description": "Cada cuantos segundos ocurre un efecto aleatorio",
+			"default": 10.0,
+			"min": 2.0,
+			"max": 60.0,
+			"control": {
+				"slider": true,
+				"slider-step": 1.0
+			}
+		},
+		"reset-on-death": {
+			"type": "bool",
+			"name": "Limpiar efectos al morir",
+			"description": "Si lo desactivas, los efectos siguen al reaparecer",
+			"default": false
+		}
+	}
 }

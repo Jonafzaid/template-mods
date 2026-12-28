@@ -76,7 +76,7 @@ class $modify(ChaosPlayer, PlayerObject) {
 class $modify(MegaChaosPlayLayer, PlayLayer) {
     struct Fields {
         float m_timer = 0.0f;
-        float m_interval = 15.0f;
+        float m_overrideInterval = -1.0f;
         float m_effectClock = 0.0f;
         float m_subTimer = 0.0f;
         bool m_drunkCam = false;
@@ -95,9 +95,16 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
         bool m_soundLoop = false;
     };
 
+    float getCurrentCooldown() {
+        if (m_fields->m_overrideInterval > 0.0f) return m_fields->m_overrideInterval;
+        return static_cast<float>(Mod::get()->getSettingValue<double>("cooldown"));
+    }
+
     void resetLevel() {
         PlayLayer::resetLevel();
-        cleanAllEffects();
+        if (Mod::get()->getSettingValue<bool>("reset-on-death")) {
+            cleanAllEffects();
+        }
     }
 
     void onQuit() {
@@ -107,6 +114,7 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
 
     void cleanAllEffects() {
         ChaosState::resetAll();
+        m_fields->m_overrideInterval = -1.0f;
         m_fields->m_drunkCam = false;
         m_fields->m_dvdMode = false;
         m_fields->m_unstableGrav = false;
@@ -137,6 +145,7 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
 
     void update(float dt) {
         PlayLayer::update(dt);
+        if (!Mod::get()->getSettingValue<bool>("enabled")) return;
         if (m_isPaused || !m_player1 || m_player1->m_isDead) return;
 
         m_fields->m_effectClock += dt;
@@ -174,8 +183,9 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
         }
 
         m_fields->m_timer += dt;
-        if (m_fields->m_timer >= m_fields->m_interval) {
+        if (m_fields->m_timer >= getCurrentCooldown()) {
             m_fields->m_timer = 0.0f;
+            m_fields->m_overrideInterval = -1.0f;
             triggerIngeniousEffect();
         }
     }
@@ -216,12 +226,12 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
             case 25: m_fields->m_jellyScreen = true; msg = "¡Efecto Gelatina!"; break;
             case 26: m_fields->m_blinkPlayer = true; msg = "¡Apagón Intermitente!"; break;
             case 27: m_player1->setVisible(false); msg = "¡Fantasma Total (Invisible)!"; break;
-            case 28: m_player1->setOpacity(65); msg = "¡Modo Espectro!"; break;
-            case 29: m_player1->toggleFlyMode(true, true); msg = "¡Modo Nave!"; break;
-            case 30: m_player1->toggleRollMode(true, true); msg = "¡Modo Bola!"; break;
-            case 31: m_player1->toggleBirdMode(true, true); msg = "¡Modo UFO!"; break;
-            case 32: m_player1->toggleDartMode(true, true); msg = "¡Modo Wave!"; break;
-            case 33: m_player1->toggleRobotMode(true, true); msg = "¡Modo Robot!"; break;
+case 28: m_player1->setOpacity(65); msg = "¡Modo Espectro!"; break;
+case 29: m_player1->toggleFlyMode(true, true); msg = "¡Modo Nave!"; break;
+case 30: m_player1->toggleRollMode(true, true); msg = "¡Modo Bola!"; break;
+case 31: m_player1->toggleBirdMode(true, true); msg = "¡Modo UFO!"; break;
+case 32: m_player1->toggleDartMode(true, true); msg = "¡Modo Wave!"; break;
+case 33: m_player1->toggleRobotMode(true, true); msg = "¡Modo Robot!"; break;
 case 34: m_player1->toggleSpiderMode(true, true); msg = "¡Modo Araña!"; break;
 case 35: m_player1->toggleSwingMode(true, true); msg = "¡Modo Swing (2.2)!"; break;
 case 36:
@@ -285,9 +295,9 @@ case 89: this->setSkewX(15.0f); this->setSkewY(15.0f); msg = "¡Deformación Rom
 case 90: this->setSkewY(-18.0f); msg = "¡Pantalla Chueca!"; break;
 case 91: this->shakeCamera(1.0f, 12.0f, 0.0f); msg = "¡Mini Terremoto!"; break;
 case 92: this->shakeCamera(3.0f, 18.0f, 0.0f); msg = "¡Mega Terremoto!"; break;
-case 93: m_fields->m_interval = 5.0f; msg = "¡Frenesí: Siguiente efecto en 5s!"; break;
-case 94: m_fields->m_interval = 3.0f; msg = "¡Modo Metralleta: Efecto en 3s!"; break;
-case 95: m_fields->m_interval = 25.0f; msg = "¡Respiro de 25 Segundos!"; break;
+case 93: m_fields->m_overrideInterval = 5.0f; msg = "¡Frenesí: Siguiente efecto en 5s!"; break;
+case 94: m_fields->m_overrideInterval = 3.0f; msg = "¡Modo Metralleta: Efecto en 3s!"; break;
+case 95: m_fields->m_overrideInterval = 25.0f; msg = "¡Respiro de 25 Segundos!"; break;
 case 96: CCDirector::get()->getScheduler()->setTimeScale(0.05f); msg = "¡Micro-Lag Falso!"; break;
 case 97: CCDirector::get()->getScheduler()->setTimeScale(1.8f); msg = "¡Acelerón Súbito (1.8x)!"; break;
 case 98: m_player1->setScaleX(-1.0f); msg = "¡Ícono Mirando Hacia Atrás!"; break;
@@ -297,7 +307,7 @@ case 101: m_fields->m_drunkCam = false; m_fields->m_spin360 = false; this->setRo
 case 102: m_fields->m_dvdMode = false; this->setPosition({0.0f, 0.0f}); msg = "¡Cámara Centrada!"; break;
 case 103: ChaosState::resetAll(); msg = "¡Controles Restaurados!"; break;
 case 104: m_fields->m_jellyScreen = false; m_fields->m_breathZoom = false; this->setScale(1.0f); msg = "¡Purificación Visual!"; break;
-case 105: m_fields->m_interval = 15.0f; cleanAllEffects(); msg = "¡LIMPIEZA TOTAL!"; break;
+case 105: cleanAllEffects(); msg = "¡LIMPIEZA TOTAL!"; break;
 }
 Notification::create(msg, NotificationIcon::Info, 1.8f)->show();
 }

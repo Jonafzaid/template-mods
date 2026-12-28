@@ -8,7 +8,7 @@
 	},
 	"id": "jonafzaid.mega-chaos-gd",
 	"name": "Mega Chaos GD",
-	"version": "v1.0.1",
+	"version": "v1.0.2",
 	"developer": "Jonafzaid",
 	"description": "105 efectos aleatorios en Geometry Dash",
 	"settings": {
@@ -22,7 +22,7 @@
 			"type": "float",
 			"name": "Tiempo entre efectos (segundos)",
 			"description": "Cada cuantos segundos ocurre un efecto aleatorio",
-			"default": 10.0,
+			"default": 8.0,
 			"min": 2.0,
 			"max": 60.0,
 			"control": {

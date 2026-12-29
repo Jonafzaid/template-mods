@@ -215,11 +215,11 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
         if (m_fields->m_flashbang && m_fields->m_flashOverlay) {
             m_fields->m_flashAlpha -= 35.0f * realDt;
             if (m_fields->m_flashAlpha < 0.0f) m_fields->m_flashAlpha = 0.0f;
-            m_fields->m_flashOverlay->setOpacity(static_cast<GLubyte>(m_fields->m_flashAlpha));
+            m_fields->m_flashOverlay->setOpacity((GLubyte)m_fields->m_flashAlpha);
         }
 
         if (m_fields->m_nineZones) {
-            int cell = static_cast<int>(m_fields->m_effectClock * 5.0f) % 9;
+            int cell = ((int)(m_fields->m_effectClock * 5.0f)) % 9;
             float gx = (cell % 3 - 1) * 90.0f;
             float gy = (cell / 3 - 1) * 55.0f;
             this->setScale(1.55f);
@@ -277,25 +277,23 @@ if (m_fields->m_subTimer >= 0.5f) {
 m_fields->m_subTimer = 0.0f;
 if (m_fields->m_blinkIcon) m_player1->setVisible(!m_player1->isVisible());
 }
- double cdVal = Mod::get()->getSettingValue<double>("cooldown");
-        float cd = (float)cdVal;
-        m_fields->m_timer += realDt;
-
-        if (m_fields->m_activeEffectTimer > 0.0f && m_fields->m_hudLabel) {
-            int activeRem = (int)std::ceil(m_fields->m_activeEffectTimer);
-            if (activeRem < 1) activeRem = 1;
-            m_fields->m_hudLabel->setColor({255, 220, 0});
-            m_fields->m_hudLabel->setScale(0.48f);
-            std::string activeStr = m_fields->m_lastEffectText + " (" + std::to_string(activeRem) + "s)";
-            m_fields->m_hudLabel->setString(activeStr.c_str());
-        } else if (m_fields->m_hudLabel) {
-            int rem = (int)std::ceil(cd - m_fields->m_timer);
-            if (rem < 0) rem = 0;
-            m_fields->m_hudLabel->setColor({255, 255, 255});
-            m_fields->m_hudLabel->setScale(0.38f);
-            std::string countStr = "Proximo caos en: " + std::to_string(rem) + "s";
-            m_fields->m_hudLabel->setString(countStr.c_str());
-        }
+double cdVal = Mod::get()->getSettingValue("cooldown");
+float cd = (float)cdVal;
+m_fields->m_timer += realDt;
+if (m_fields->m_activeEffectTimer > 0.0f && m_fields->m_hudLabel) {
+int activeRem = (int)std::ceil(m_fields->m_activeEffectTimer);
+if (activeRem < 1) activeRem = 1;
+m_fields->m_hudLabel->setColor({255, 220, 0});
+m_fields->m_hudLabel->setScale(0.48f);
+std::string activeStr = m_fields->m_lastEffectText + " (" + std::to_string(activeRem) + "s)";
+m_fields->m_hudLabel->setString(activeStr.c_str());
+} else if (m_fields->m_hudLabel) {
+int rem = (int)std::ceil(cd - m_fields->m_timer);
+if (rem < 0) rem = 0;
+m_fields->m_hudLabel->setColor({255, 255, 255});
+m_fields->m_hudLabel->setScale(0.38f);
+std::string countStr = "Proximo caos en: " + std::to_string(rem) + "s";
+m_fields->m_hudLabel->setString(countStr.c_str());
 }
 if (m_fields->m_timer >= cd) {
 m_fields->m_timer = 0.0f;
@@ -306,7 +304,7 @@ void triggerShapiroEffect() {
 cleanAllEffects();
 static std::random_device rd;
 static std::mt19937 gen(rd());
-std::uniform_int_distribution<> dist(1, 40);
+std::uniform_int_distribution dist(1, 40);
 int id = dist(gen);
 std::string msg = "Efecto #" + std::to_string(id);
 switch (id) {

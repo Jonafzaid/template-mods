@@ -1,7 +1,8 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/PlayLayer.hpp>
 #include <Geode/modify/PlayerObject.hpp>
-#include <random>
+#include <cstdlib>
+#include <ctime>
 #include <cmath>
 #include <string>
 
@@ -24,12 +25,8 @@ class $modify(ChaosPlayer, PlayerObject) {
         PlayerObject::pushButton(btn);
         if (btn != PlayerButton::Jump) return;
 
-        static std::random_device rd;
-        static std::mt19937 gen(rd());
-
         if (ChaosState::randomVehicleOnJump) {
-            std::uniform_int_distribution<int> veh(1, 7);
-            int v = veh(gen);
+            int v = (std::rand() % 7) + 1;
             if (v == 1) this->toggleFlyMode(true, true);
             else if (v == 2) this->toggleRollMode(true, true);
             else if (v == 3) this->toggleBirdMode(true, true);
@@ -39,8 +36,8 @@ class $modify(ChaosPlayer, PlayerObject) {
             else this->toggleSwingMode(true, true);
         }
         if (ChaosState::randomSpinOnJump) {
-            std::uniform_real_distribution<float> rot(-180.0f, 180.0f);
-            this->setRotation(rot(gen));
+            float rot = (float)((std::rand() % 360) - 180);
+            this->setRotation(rot);
         }
         if (ChaosState::shakeOnJump) {
             if (auto pl = PlayLayer::get()) pl->shakeCamera(0.3f, 12.0f, 0.0f);
@@ -84,6 +81,7 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
     bool init(GJGameLevel* level, bool useReplay, bool dontCreateObjects) {
         if (!PlayLayer::init(level, useReplay, dontCreateObjects)) return false;
 
+        std::srand((unsigned int)std::time(nullptr));
         auto winSize = CCDirector::get()->getWinSize();
 
         m_fields->m_flashOverlay = CCLayerColor::create({255, 255, 255, 0});
@@ -174,7 +172,6 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
             m_player1->togglePlatformerMode(false);
         }
     }
-
     void postUpdate(float dt) {
         PlayLayer::postUpdate(dt);
         if (!Mod::get()->getSettingValue<bool>("enabled")) {
@@ -237,10 +234,10 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
             if (m_fields->m_dvdY > winSize.height - 65.0f) { m_fields->m_dvdY = winSize.height - 65.0f; m_fields->m_dvdVY *= -1.0f; bounced = true; }
             if (m_fields->m_dvdY < 0.0f) { m_fields->m_dvdY = 0.0f; m_fields->m_dvdVY *= -1.0f; bounced = true; }
             if (bounced) {
-                static std::random_device rd;
-                static std::mt19937 gen(rd());
-                std::uniform_int_distribution<int> c(40, 255);
-                m_fields->m_dvdBox->setColor({(GLubyte)c(gen), (GLubyte)c(gen), (GLubyte)c(gen)});
+                GLubyte r = (GLubyte)((std::rand() % 215) + 40);
+                GLubyte g = (GLubyte)((std::rand() % 215) + 40);
+                GLubyte b = (GLubyte)((std::rand() % 215) + 40);
+                m_fields->m_dvdBox->setColor({r, g, b});
             }
             m_fields->m_dvdBox->setPosition({m_fields->m_dvdX, m_fields->m_dvdY});
         }
@@ -267,99 +264,103 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
         }
 
         if (m_fields->m_spinScreen) {
-this->setScale(1.35f);
-this->setRotation(this->getRotation() + 72.0f * realDt);
-}
-if (m_fields->m_permaShake) {
-this->shakeCamera(0.15f, 8.0f, 0.0f);
-}
-if (m_fields->m_subTimer >= 0.5f) {
-m_fields->m_subTimer = 0.0f;
-if (m_fields->m_blinkIcon) m_player1->setVisible(!m_player1->isVisible());
-}
-double cdVal = Mod::get()->getSettingValue("cooldown");
-float cd = (float)cdVal;
-m_fields->m_timer += realDt;
-if (m_fields->m_activeEffectTimer > 0.0f && m_fields->m_hudLabel) {
-int activeRem = (int)std::ceil(m_fields->m_activeEffectTimer);
-if (activeRem < 1) activeRem = 1;
-m_fields->m_hudLabel->setColor({255, 220, 0});
-m_fields->m_hudLabel->setScale(0.48f);
-std::string activeStr = m_fields->m_lastEffectText + " (" + std::to_string(activeRem) + "s)";
-m_fields->m_hudLabel->setString(activeStr.c_str());
-} else if (m_fields->m_hudLabel) {
-int rem = (int)std::ceil(cd - m_fields->m_timer);
-if (rem < 0) rem = 0;
-m_fields->m_hudLabel->setColor({255, 255, 255});
-m_fields->m_hudLabel->setScale(0.38f);
-std::string countStr = "Proximo caos en: " + std::to_string(rem) + "s";
-m_fields->m_hudLabel->setString(countStr.c_str());
-}
-if (m_fields->m_timer >= cd) {
-m_fields->m_timer = 0.0f;
-triggerShapiroEffect();
-}
-}
-void triggerShapiroEffect() {
-cleanAllEffects();
-static std::random_device rd;
-static std::mt19937 gen(rd());
-std::uniform_int_distribution dist(1, 40);
-int id = dist(gen);
-std::string msg = "Efecto #" + std::to_string(id);
-switch (id) {
-case 1: m_fields->m_fps15Mode = true; msg = "Jugar a 15 FPS"; break;
-case 2: this->setScaleX(-1.0f); msg = "Portal Espejo"; break;
-case 3: m_player1->setVisible(false); msg = "Icono Invisible"; break;
-case 4: ChaosState::randomVehicleOnJump = true; msg = "Vehiculo Aleatorio al Saltar"; break;
-case 5: ChaosState::randomSpinOnJump = true; msg = "Giro del Vehiculo"; break;
-case 6: CCDirector::get()->getScheduler()->setTimeScale(1.65f); msg = "Speedhack 1.65x"; break;
-case 7: CCDirector::get()->getScheduler()->setTimeScale(0.55f); msg = "Camara Lenta 0.55x"; break;
-case 8: this->pauseGame(false); msg = "Pausa del Juego"; break;
-case 9: m_player1->togglePlatformerMode(true); msg = "Modo Plataforma"; break;
-case 10:
-m_fields->m_flashbang = true;
-m_fields->m_flashAlpha = 255.0f;
-if (m_fields->m_flashOverlay) { m_fields->m_flashOverlay->setColor({255, 255, 255}); m_fields->m_flashOverlay->setOpacity(255); }
-FMODAudioEngine::sharedEngine()->playEffect("explode_11.ogg");
-msg = "Flashbang"; break;
-case 11:
-if (m_fields->m_flashOverlay) { m_fields->m_flashOverlay->setColor({200, 0, 0}); m_fields->m_flashOverlay->setOpacity(180); }
-FMODAudioEngine::sharedEngine()->playEffect("explode_11.ogg");
-this->shakeCamera(1.5f, 20.0f, 0.0f);
-msg = "Screamer"; break;
-case 12: m_fields->m_nineZones = true; msg = "Camara 9 Zonas"; break;
-case 13:
-CCDirector::get()->getScheduler()->setTimeScale(0.02f);
-if (m_fields->m_flashOverlay) { m_fields->m_flashOverlay->setColor({0, 80, 200}); m_fields->m_flashOverlay->setOpacity(140); }
-msg = "Crasheo Falso (GeometryDash.exe)"; break;
-case 14: m_fields->m_dvdMode = true; msg = "Logo DVD Rebotando"; break;
-case 15:
-if (m_fields->m_flashOverlay) { m_fields->m_flashOverlay->setColor({40, 175, 40}); m_fields->m_flashOverlay->setOpacity(115); }
-m_player1->setColor({155, 188, 15});
-msg = "Filtro Game Boy"; break;
-case 16: this->setRotation(180.0f); msg = "Pantalla de Cabeza (180)"; break;
-case 17: this->setScaleY(-1.0f); msg = "Espejo Vertical"; break;
-case 18: m_fields->m_drunkCam = true; msg = "Camara Borracha"; break;
-case 19: m_fields->m_spinScreen = true; msg = "Pantalla Giratoria 360"; break;
-case 20: m_fields->m_permaShake = true; msg = "Terremoto"; break;
-case 21: this->setScale(2.2f); msg = "Zoom Extremo"; break;
-case 22: this->setScale(1.6f); msg = "Zoom Cercano"; break;
-case 23: this->setScaleX(1.6f); this->setScaleY(1.0f); msg = "Pantalla Gordita"; break;
-case 24: this->setScaleX(1.0f); this->setScaleY(1.6f); msg = "Pantalla Estirada"; break;
-case 25:
-if (m_fields->m_flashOverlay) { m_fields->m_flashOverlay->setColor({0, 0, 0}); m_fields->m_flashOverlay->setOpacity(235); }
-msg = "Apagon Total"; break;
-case 26: m_fields->m_blinkIcon = true; msg = "Icono Parpadeante"; break;
-case 27: m_player1->setScale(2.4f); msg = "Icono Gigante"; break;
-case 28: m_player1->togglePlayerScale(true, true); msg = "Modo Mini"; break;
-case 29: m_player1->flipGravity(!m_player1->m_isUpsideDown, true); msg = "Gravedad Invertida"; break;
-case 30: m_fields->m_rainbowIcon = true; msg = "Disco 80s Arcoiris"; break;
-case 31: m_player1->m_gravityMod = 0.45f; msg = "Gravedad Lunar"; break;
-case 32: m_player1->m_gravityMod = 1.9f; msg = "Gravedad Pesada"; break;
-case 33: m_fields->m_breathZoom = true; msg = "Zoom Respiracion"; break;
-case 34: m_fields->m_jellyScreen = true; msg = "Efecto Gelatina"; break;
-case 35: m_player1->toggleDartMode(true, true); msg = "Wave Forzado"; break;
+            this->setScale(1.35f);
+            this->setRotation(this->getRotation() + 72.0f * realDt);
+        }
+
+        if (m_fields->m_permaShake) {
+            this->shakeCamera(0.15f, 8.0f, 0.0f);
+        }
+
+        if (m_fields->m_subTimer >= 0.5f) {
+            m_fields->m_subTimer = 0.0f;
+            if (m_fields->m_blinkIcon) m_player1->setVisible(!m_player1->isVisible());
+        }
+
+        float cd = (float)Mod::get()->getSettingValue<double>("cooldown");
+        m_fields->m_timer += realDt;
+
+        if (m_fields->m_activeEffectTimer > 0.0f && m_fields->m_hudLabel) {
+            int activeRem = (int)std::ceil(m_fields->m_activeEffectTimer);
+            if (activeRem < 1) activeRem = 1;
+            m_fields->m_hudLabel->setColor({255, 220, 0});
+            m_fields->m_hudLabel->setScale(0.48f);
+            std::string activeStr = m_fields->m_lastEffectText + " (" + std::to_string(activeRem) + "s)";
+            m_fields->m_hudLabel->setString(activeStr.c_str());
+        } else if (m_fields->m_hudLabel) {
+            int rem = (int)std::ceil(cd - m_fields->m_timer);
+            if (rem < 0) rem = 0;
+            m_fields->m_hudLabel->setColor({255, 255, 255});
+            m_fields->m_hudLabel->setScale(0.38f);
+            std::string countStr = "Proximo caos en: " + std::to_string(rem) + "s";
+            m_fields->m_hudLabel->setString(countStr.c_str());
+        }
+
+        if (m_fields->m_timer >= cd) {
+            m_fields->m_timer = 0.0f;
+            triggerShapiroEffect();
+        }
+    }
+
+    void triggerShapiroEffect() {
+        cleanAllEffects();
+
+        int id = (std::rand() % 40) + 1;
+        std::string msg = "Efecto #" + std::to_string(id);
+
+        switch (id) {
+            case 1: m_fields->m_fps15Mode = true; msg = "Jugar a 15 FPS"; break;
+            case 2: this->setScaleX(-1.0f); msg = "Portal Espejo"; break;
+            case 3: m_player1->setVisible(false); msg = "Icono Invisible"; break;
+            case 4: ChaosState::randomVehicleOnJump = true; msg = "Vehiculo Aleatorio al Saltar"; break;
+            case 5: ChaosState::randomSpinOnJump = true; msg = "Giro del Vehiculo"; break;
+            case 6: CCDirector::get()->getScheduler()->setTimeScale(1.65f); msg = "Speedhack 1.65x"; break;
+            case 7: CCDirector::get()->getScheduler()->setTimeScale(0.55f); msg = "Camara Lenta 0.55x"; break;
+            case 8: this->pauseGame(false); msg = "Pausa del Juego"; break;
+            case 9: m_player1->togglePlatformerMode(true); msg = "Modo Plataforma"; break;
+            case 10:
+                m_fields->m_flashbang = true;
+                m_fields->m_flashAlpha = 255.0f;
+                if (m_fields->m_flashOverlay) { m_fields->m_flashOverlay->setColor({255, 255, 255}); m_fields->m_flashOverlay->setOpacity(255); }
+                FMODAudioEngine::sharedEngine()->playEffect("explode_11.ogg");
+                msg = "Flashbang"; break;
+            case 11:
+                if (m_fields->m_flashOverlay) { m_fields->m_flashOverlay->setColor({200, 0, 0}); m_fields->m_flashOverlay->setOpacity(180); }
+                FMODAudioEngine::sharedEngine()->playEffect("explode_11.ogg");
+                this->shakeCamera(1.5f, 20.0f, 0.0f);
+                msg = "Screamer"; break;
+            case 12: m_fields->m_nineZones = true; msg = "Camara 9 Zonas"; break;
+            case 13:
+                CCDirector::get()->getScheduler()->setTimeScale(0.02f);
+                if (m_fields->m_flashOverlay) { m_fields->m_flashOverlay->setColor({0, 80, 200}); m_fields->m_flashOverlay->setOpacity(140); }
+                msg = "Crasheo Falso (GeometryDash.exe)"; break;
+            case 14: m_fields->m_dvdMode = true; msg = "Logo DVD Rebotando"; break;
+            case 15:
+                if (m_fields->m_flashOverlay) { m_fields->m_flashOverlay->setColor({40, 175, 40}); m_fields->m_flashOverlay->setOpacity(115); }
+                m_player1->setColor({155, 188, 15});
+                msg = "Filtro Game Boy"; break;
+            case 16: this->setRotation(180.0f); msg = "Pantalla de Cabeza (180)"; break;
+            case 17: this->setScaleY(-1.0f); msg = "Espejo Vertical"; break;
+            case 18: m_fields->m_drunkCam = true; msg = "Camara Borracha"; break;
+            case 19: m_fields->m_spinScreen = true; msg = "Pantalla Giratoria 360"; break;
+            case 20: m_fields->m_permaShake = true; msg = "Terremoto"; break;
+            case 21: this->setScale(2.2f); msg = "Zoom Extremo"; break;
+            case 22: this->setScale(1.6f); msg = "Zoom Cercano"; break;
+            case 23: this->setScaleX(1.6f); this->setScaleY(1.0f); msg = "Pantalla Gordita"; break;
+            case 24: this->setScaleX(1.0f); this->setScaleY(1.6f); msg = "Pantalla Estirada"; break;
+            case 25:
+                if (m_fields->m_flashOverlay) { m_fields->m_flashOverlay->setColor({0, 0, 0}); m_fields->m_flashOverlay->setOpacity(235); }
+                msg = "Apagon Total"; break;
+            case 26: m_fields->m_blinkIcon = true; msg = "Icono Parpadeante"; break;
+            case 27: m_player1->setScale(2.4f); msg = "Icono Gigante"; break;
+            case 28: m_player1->togglePlayerScale(true, true); msg = "Modo Mini"; break;
+            case 29: m_player1->flipGravity(!m_player1->m_isUpsideDown, true); msg = "Gravedad Invertida"; break;
+            case 30: m_fields->m_rainbowIcon = true; msg = "Disco 80s Arcoiris"; break;
+            case 31: m_player1->m_gravityMod = 0.45f; msg = "Gravedad Lunar"; break;
+            case 32: m_player1->m_gravityMod = 1.9f; msg = "Gravedad Pesada"; break;
+            case 33: m_fields->m_breathZoom = true; msg = "Zoom Respiracion"; break;
+            case 34: m_fields->m_jellyScreen = true; msg = "Efecto Gelatina"; break;
+            case 35: m_player1->toggleDartMode(true, true); msg = "Wave Forzado"; break;
 case 36: this->setScale(1.35f); this->setSkewX(18.0f); msg = "Perspectiva Star Wars"; break;
 case 37: m_player1->setScaleX(1.8f); m_player1->setScaleY(0.4f); msg = "Icono Panqueque"; break;
 case 38: m_player1->setScaleX(0.4f); m_player1->setScaleY(1.9f); msg = "Icono Fideo"; break;

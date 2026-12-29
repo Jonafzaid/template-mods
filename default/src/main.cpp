@@ -264,34 +264,35 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
         if (m_fields->m_drunkCam) {
             this->setScale(1.22f);
             this->setRotation(std::sin(m_fields->m_effectClock * 3.5f) * 14.0f);
-}
-if (m_fields->m_spinScreen) {
+        }
+
+        if (m_fields->m_spinScreen) {
 this->setScale(1.35f);
 this->setRotation(this->getRotation() + 72.0f * realDt);
 }
-if (m_fields->m_permaShake) this->shakeCamera(0.15f, 8.0f, 0.0f);
+if (m_fields->m_permaShake) {
+this->shakeCamera(0.15f, 8.0f, 0.0f);
+}
 if (m_fields->m_subTimer >= 0.5f) {
 m_fields->m_subTimer = 0.0f;
 if (m_fields->m_blinkIcon) m_player1->setVisible(!m_player1->isVisible());
 }
-float cd = static_cast<float>(Mod::get()->getSettingValue<double>("cooldown"));
-        m_fields->m_timer += realDt;
-
-        if (m_fields->m_activeEffectTimer > 0.0f && m_fields->m_hudLabel) {
-            int activeRem = static_cast<int>(std::ceil(m_fields->m_activeEffectTimer));
-            if (activeRem < 1) activeRem = 1;
-            m_fields->m_hudLabel->setColor({255, 220, 0});
-            m_fields->m_hudLabel->setScale(0.48f);
-            std::string activeStr = m_fields->m_lastEffectText + " (" + std::to_string(activeRem) + "s)";
-            m_fields->m_hudLabel->setString(activeStr.c_str());
-        } else if (m_fields->m_hudLabel) {
-            int rem = static_cast<int>(std::ceil(cd - m_fields->m_timer));
-            if (rem < 0) rem = 0;
-            m_fields->m_hudLabel->setColor({255, 255, 255});
-            m_fields->m_hudLabel->setScale(0.38f);
-            std::string countStr = "Proximo caos en: " + std::to_string(rem) + "s";
-            m_fields->m_hudLabel->setString(countStr.c_str());
-        }
+float cd = static_cast(Mod::get()->getSettingValue("cooldown"));
+m_fields->m_timer += realDt;
+if (m_fields->m_activeEffectTimer > 0.0f && m_fields->m_hudLabel) {
+int activeRem = static_cast(std::ceil(m_fields->m_activeEffectTimer));
+if (activeRem < 1) activeRem = 1;
+m_fields->m_hudLabel->setColor({255, 220, 0});
+m_fields->m_hudLabel->setScale(0.48f);
+std::string activeStr = m_fields->m_lastEffectText + " (" + std::to_string(activeRem) + "s)";
+m_fields->m_hudLabel->setString(activeStr.c_str());
+} else if (m_fields->m_hudLabel) {
+int rem = static_cast(std::ceil(cd - m_fields->m_timer));
+if (rem < 0) rem = 0;
+m_fields->m_hudLabel->setColor({255, 255, 255});
+m_fields->m_hudLabel->setScale(0.38f);
+std::string countStr = "Proximo caos en: " + std::to_string(rem) + "s";
+m_fields->m_hudLabel->setString(countStr.c_str());
 }
 if (m_fields->m_timer >= cd) {
 m_fields->m_timer = 0.0f;

@@ -52,6 +52,10 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
     struct Fields {
         CCLabelBMFont* m_hudLabel = nullptr;
         CCLayerColor* m_flashOverlay = nullptr;
+        CCLayerColor* m_dvdBox = nullptr;
+        ccColor3B m_savedColor = {255, 255, 255};
+        bool m_hasSavedColor = false;
+
         std::string m_lastEffectText = "";
         float m_activeEffectTimer = 0.0f;
         float m_timer = 0.0f;
@@ -66,13 +70,13 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
         bool m_blinkIcon = false;
         bool m_flashbang = false;
         float m_flashAlpha = 0.0f;
-        bool m_nineScreens = false;
+        bool m_nineZones = false;
         bool m_rainbowIcon = false;
         bool m_dvdMode = false;
-        float m_dvdX = 0.0f;
-        float m_dvdY = 0.0f;
-        float m_dvdVX = 90.0f;
-        float m_dvdVY = 70.0f;
+        float m_dvdX = 120.0f;
+        float m_dvdY = 120.0f;
+        float m_dvdVX = 210.0f;
+        float m_dvdVY = 165.0f;
         bool m_jellyScreen = false;
         bool m_breathZoom = false;
     };
@@ -83,14 +87,28 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
         auto winSize = CCDirector::get()->getWinSize();
 
         m_fields->m_flashOverlay = CCLayerColor::create({255, 255, 255, 0});
-        m_fields->m_flashOverlay->setZOrder(998);
+        m_fields->m_flashOverlay->setZOrder(997);
         this->addChild(m_fields->m_flashOverlay);
+
+        m_fields->m_dvdBox = CCLayerColor::create({255, 0, 120, 235}, 125.0f, 65.0f);
+        auto dvdText = CCLabelBMFont::create("DVD", "bigFont.fnt");
+        dvdText->setPosition({62.5f, 32.5f});
+        dvdText->setScale(0.75f);
+        m_fields->m_dvdBox->addChild(dvdText);
+        m_fields->m_dvdBox->setVisible(false);
+        m_fields->m_dvdBox->setZOrder(998);
+        this->addChild(m_fields->m_dvdBox);
 
         m_fields->m_hudLabel = CCLabelBMFont::create("Chaos GD Activo", "bigFont.fnt");
         m_fields->m_hudLabel->setPosition({winSize.width / 2.0f, winSize.height - 28.0f});
         m_fields->m_hudLabel->setScale(0.42f);
         m_fields->m_hudLabel->setZOrder(999);
         this->addChild(m_fields->m_hudLabel);
+
+        if (m_player1) {
+            m_fields->m_savedColor = m_player1->getColor();
+            m_fields->m_hasSavedColor = true;
+        }
 
         return true;
     }
@@ -118,7 +136,7 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
         m_fields->m_blinkIcon = false;
         m_fields->m_flashbang = false;
         m_fields->m_flashAlpha = 0.0f;
-        m_fields->m_nineScreens = false;
+        m_fields->m_nineZones = false;
         m_fields->m_rainbowIcon = false;
         m_fields->m_dvdMode = false;
         m_fields->m_jellyScreen = false;
@@ -138,10 +156,16 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
             m_fields->m_flashOverlay->setOpacity(0);
         }
 
+        if (m_fields->m_dvdBox) {
+            m_fields->m_dvdBox->setVisible(false);
+        }
+
         if (m_player1) {
             m_player1->setVisible(true);
             m_player1->setOpacity(255);
-            m_player1->setColor({255, 255, 255});
+            if (m_fields->m_hasSavedColor) {
+                m_player1->setColor(m_fields->m_savedColor);
+            }
             m_player1->setScale(1.0f);
             m_player1->setScaleX(1.0f);
             m_player1->setScaleY(1.0f);
@@ -159,6 +183,11 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
         }
         if (m_fields->m_hudLabel) m_fields->m_hudLabel->setVisible(true);
         if (m_isPaused || !m_player1 || m_player1->m_isDead) return;
+
+        if (!m_fields->m_hasSavedColor) {
+            m_fields->m_savedColor = m_player1->getColor();
+            m_fields->m_hasSavedColor = true;
+        }
 
         float ts = CCDirector::get()->getScheduler()->getTimeScale();
         float realDt = (ts > 0.001f) ? (dt / ts) : dt;
@@ -189,29 +218,40 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
             m_fields->m_flashOverlay->setOpacity(static_cast<GLubyte>(m_fields->m_flashAlpha));
         }
 
-        if (m_fields->m_nineScreens) {
-            int cell = static_cast<int>(m_fields->m_effectClock * 6.0f) % 9;
-            float gx = (cell % 3 - 1) * 180.0f;
-            float gy = (cell / 3 - 1) * 100.0f;
-            this->setScale(0.33f);
+        if (m_fields->m_nineZones) {
+            int cell = static_cast<int>(m_fields->m_effectClock * 5.0f) % 9;
+            float gx = (cell % 3 - 1) * 90.0f;
+            float gy = (cell / 3 - 1) * 55.0f;
+            this->setScale(1.55f);
             this->setPosition({gx, gy});
         }
 
-        if (m_fields->m_dvdMode) {
+        if (m_fields->m_dvdMode && m_fields->m_dvdBox) {
+            auto winSize = CCDirector::get()->getWinSize();
+            m_fields->m_dvdBox->setVisible(true);
             m_fields->m_dvdX += m_fields->m_dvdVX * realDt;
             m_fields->m_dvdY += m_fields->m_dvdVY * realDt;
-            if (m_fields->m_dvdX > 110.0f || m_fields->m_dvdX < -110.0f) m_fields->m_dvdVX *= -1.0f;
-            if (m_fields->m_dvdY > 65.0f || m_fields->m_dvdY < -65.0f) m_fields->m_dvdVY *= -1.0f;
-            this->setPosition({m_fields->m_dvdX, m_fields->m_dvdY});
+            bool bounced = false;
+            if (m_fields->m_dvdX > winSize.width - 125.0f) { m_fields->m_dvdX = winSize.width - 125.0f; m_fields->m_dvdVX *= -1.0f; bounced = true; }
+            if (m_fields->m_dvdX < 0.0f) { m_fields->m_dvdX = 0.0f; m_fields->m_dvdVX *= -1.0f; bounced = true; }
+            if (m_fields->m_dvdY > winSize.height - 65.0f) { m_fields->m_dvdY = winSize.height - 65.0f; m_fields->m_dvdVY *= -1.0f; bounced = true; }
+            if (m_fields->m_dvdY < 0.0f) { m_fields->m_dvdY = 0.0f; m_fields->m_dvdVY *= -1.0f; bounced = true; }
+            if (bounced) {
+                static std::random_device rd;
+                static std::mt19937 gen(rd());
+                std::uniform_int_distribution<int> c(40, 255);
+                m_fields->m_dvdBox->setColor({(GLubyte)c(gen), (GLubyte)c(gen), (GLubyte)c(gen)});
+            }
+            m_fields->m_dvdBox->setPosition({m_fields->m_dvdX, m_fields->m_dvdY});
         }
 
         if (m_fields->m_jellyScreen) {
-            this->setScaleX(1.0f + std::sin(m_fields->m_effectClock * 5.0f) * 0.25f);
-            this->setScaleY(1.0f + std::cos(m_fields->m_effectClock * 5.0f) * 0.25f);
+            this->setScaleX(1.25f + std::sin(m_fields->m_effectClock * 5.0f) * 0.20f);
+            this->setScaleY(1.25f + std::cos(m_fields->m_effectClock * 5.0f) * 0.20f);
         }
 
         if (m_fields->m_breathZoom) {
-            this->setScale(1.0f + std::sin(m_fields->m_effectClock * 2.5f) * 0.35f);
+            this->setScale(1.35f + std::sin(m_fields->m_effectClock * 2.5f) * 0.30f);
         }
 
         if (m_fields->m_rainbowIcon) {
@@ -221,53 +261,51 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
             m_player1->setColor({r, g, b});
         }
 
-        if (m_fields->m_drunkCam) this->setRotation(std::sin(m_fields->m_effectClock * 3.5f) * 15.0f);
-        if (m_fields->m_spinScreen) this->setRotation(this->getRotation() + 72.0f * realDt);
-        if (m_fields->m_permaShake) this->shakeCamera(0.15f, 8.0f, 0.0f);
-
-        if (m_fields->m_subTimer >= 0.5f) {
-            m_fields->m_subTimer = 0.0f;
-            if (m_fields->m_blinkIcon) m_player1->setVisible(!m_player1->isVisible());
-        }
-
-        float cd = static_cast<float>(Mod::get()->getSettingValue<double>("cooldown"));
-        m_fields->m_timer += realDt;
-
-        if (m_fields->m_activeEffectTimer > 0.0f && m_fields->m_hudLabel) {
-            int activeRem = static_cast<int>(std::ceil(m_fields->m_activeEffectTimer));
-            if (activeRem < 1) activeRem = 1;
-            m_fields->m_hudLabel->setColor({255, 220, 0});
-            m_fields->m_hudLabel->setScale(0.48f);
-            std::string activeStr = m_fields->m_lastEffectText + " (" + std::to_string(activeRem) + "s)";
-            m_fields->m_hudLabel->setString(activeStr.c_str());
-        } else if (m_fields->m_hudLabel) {
-            int rem = static_cast<int>(std::ceil(cd - m_fields->m_timer));
-            if (rem < 0) rem = 0;
-            m_fields->m_hudLabel->setColor({255, 255, 255});
-            m_fields->m_hudLabel->setScale(0.38f);
-            std::string countStr = "Proximo caos en: " + std::to_string(rem) + "s";
-            m_fields->m_hudLabel->setString(countStr.c_str());
-        }
-
-        if (m_fields->m_timer >= cd) {
-            m_fields->m_timer = 0.0f;
-            triggerShapiroEffect();
-        }
-    }
-
-    void triggerShapiroEffect() {
-        cleanAllEffects();
-
-        static std::random_device rd;
-        static std::mt19937 gen(rd());
-        std::uniform_int_distribution<> dist(1, 40);
-
-        int id = dist(gen);
-        std::string msg = "Efecto #" + std::to_string(id);
-
-        switch (id) {
-            case 1: m_fields->m_fps15Mode = true; msg = "Jugar a 15 FPS"; break;
-            case 2: this->setScaleX(-1.0f); msg = "Portal Espejo"; break;
+        if (m_fields->m_drunkCam) {
+            this->setScale(1.22f);
+            this->setRotation(std::sin(m_fields->m_effectClock * 3.5f) * 14.0f);
+}
+if (m_fields->m_spinScreen) {
+this->setScale(1.35f);
+this->setRotation(this->getRotation() + 72.0f * realDt);
+}
+if (m_fields->m_permaShake) this->shakeCamera(0.15f, 8.0f, 0.0f);
+if (m_fields->m_subTimer >= 0.5f) {
+m_fields->m_subTimer = 0.0f;
+if (m_fields->m_blinkIcon) m_player1->setVisible(!m_player1->isVisible());
+}
+float cd = static_cast(Mod::get()->getSettingValue("cooldown"));
+m_fields->m_timer += realDt;
+if (m_fields->m_activeEffectTimer > 0.0f && m_fields->m_hudLabel) {
+int activeRem = static_cast(std::ceil(m_fields->m_activeEffectTimer));
+if (activeRem < 1) activeRem = 1;
+m_fields->m_hudLabel->setColor({255, 220, 0});
+m_fields->m_hudLabel->setScale(0.48f);
+std::string activeStr = m_fields->m_lastEffectText + " (" + std::to_string(activeRem) + "s)";
+m_fields->m_hudLabel->setString(activeStr.c_str());
+} else if (m_fields->m_hudLabel) {
+int rem = static_cast(std::ceil(cd - m_fields->m_timer));
+if (rem < 0) rem = 0;
+m_fields->m_hudLabel->setColor({255, 255, 255});
+m_fields->m_hudLabel->setScale(0.38f);
+std::string countStr = "Proximo caos en: " + std::to_string(rem) + "s";
+m_fields->m_hudLabel->setString(countStr.c_str());
+}
+if (m_fields->m_timer >= cd) {
+m_fields->m_timer = 0.0f;
+triggerShapiroEffect();
+}
+}
+void triggerShapiroEffect() {
+cleanAllEffects();
+static std::random_device rd;
+static std::mt19937 gen(rd());
+std::uniform_int_distribution<> dist(1, 40);
+int id = dist(gen);
+std::string msg = "Efecto #" + std::to_string(id);
+switch (id) {
+case 1: m_fields->m_fps15Mode = true; msg = "Jugar a 15 FPS"; break;
+case 2: this->setScaleX(-1.0f); msg = "Portal Espejo"; break;
 case 3: m_player1->setVisible(false); msg = "Icono Invisible"; break;
 case 4: ChaosState::randomVehicleOnJump = true; msg = "Vehiculo Aleatorio al Saltar"; break;
 case 5: ChaosState::randomSpinOnJump = true; msg = "Giro del Vehiculo"; break;
@@ -286,22 +324,25 @@ if (m_fields->m_flashOverlay) { m_fields->m_flashOverlay->setColor({200, 0, 0});
 FMODAudioEngine::sharedEngine()->playEffect("explode_11.ogg");
 this->shakeCamera(1.5f, 20.0f, 0.0f);
 msg = "Screamer"; break;
-case 12: m_fields->m_nineScreens = true; msg = "9 Pantallas"; break;
+case 12: m_fields->m_nineZones = true; msg = "Camara 9 Zonas"; break;
 case 13:
 CCDirector::get()->getScheduler()->setTimeScale(0.02f);
 if (m_fields->m_flashOverlay) { m_fields->m_flashOverlay->setColor({0, 80, 200}); m_fields->m_flashOverlay->setOpacity(140); }
 msg = "Crasheo Falso (GeometryDash.exe)"; break;
-case 14: this->setScale(0.55f); m_fields->m_dvdMode = true; msg = "Protector de Pantalla DVD"; break;
-case 15: this->setScale(0.45f); this->setPosition({-130.0f, -70.0f}); m_player1->setColor({155, 188, 15}); msg = "Modo Game Boy"; break;
+case 14: m_fields->m_dvdMode = true; msg = "Logo DVD Rebotando"; break;
+case 15:
+if (m_fields->m_flashOverlay) { m_fields->m_flashOverlay->setColor({40, 175, 40}); m_fields->m_flashOverlay->setOpacity(115); }
+m_player1->setColor({155, 188, 15});
+msg = "Filtro Game Boy"; break;
 case 16: this->setRotation(180.0f); msg = "Pantalla de Cabeza (180)"; break;
 case 17: this->setScaleY(-1.0f); msg = "Espejo Vertical"; break;
 case 18: m_fields->m_drunkCam = true; msg = "Camara Borracha"; break;
 case 19: m_fields->m_spinScreen = true; msg = "Pantalla Giratoria 360"; break;
 case 20: m_fields->m_permaShake = true; msg = "Terremoto"; break;
-case 21: this->setScale(2.3f); msg = "Zoom Extremo"; break;
-case 22: this->setScale(0.38f); msg = "Camara Lejisimos"; break;
-case 23: this->setScaleX(1.6f); this->setScaleY(0.55f); msg = "Pantalla Gordita"; break;
-case 24: this->setScaleX(0.42f); this->setScaleY(1.0f); msg = "Modo TikTok"; break;
+case 21: this->setScale(2.2f); msg = "Zoom Extremo"; break;
+case 22: this->setScale(1.6f); msg = "Zoom Cercano"; break;
+case 23: this->setScaleX(1.6f); this->setScaleY(1.0f); msg = "Pantalla Gordita"; break;
+case 24: this->setScaleX(1.0f); this->setScaleY(1.6f); msg = "Pantalla Estirada"; break;
 case 25:
 if (m_fields->m_flashOverlay) { m_fields->m_flashOverlay->setColor({0, 0, 0}); m_fields->m_flashOverlay->setOpacity(235); }
 msg = "Apagon Total"; break;
@@ -315,10 +356,10 @@ case 32: m_player1->m_gravityMod = 1.9f; msg = "Gravedad Pesada"; break;
 case 33: m_fields->m_breathZoom = true; msg = "Zoom Respiracion"; break;
 case 34: m_fields->m_jellyScreen = true; msg = "Efecto Gelatina"; break;
 case 35: m_player1->toggleDartMode(true, true); msg = "Wave Forzado"; break;
-case 36: this->setSkewX(22.0f); msg = "Perspectiva Star Wars"; break;
+case 36: this->setScale(1.35f); this->setSkewX(18.0f); msg = "Perspectiva Star Wars"; break;
 case 37: m_player1->setScaleX(1.8f); m_player1->setScaleY(0.4f); msg = "Icono Panqueque"; break;
 case 38: m_player1->setScaleX(0.4f); m_player1->setScaleY(1.9f); msg = "Icono Fideo"; break;
-case 39: this->setPosition({120.0f, 0.0f}); msg = "Camara Atrasada (Sin Vision)"; break;
+case 39: ChaosState::shakeOnJump = true; msg = "Terremoto al Saltar"; break;
 case 40: this->destroyPlayer(m_player1, nullptr); msg = "Muerte Automatica (Auto-Kill)"; break;
 }
 m_fields->m_lastEffectText = msg;

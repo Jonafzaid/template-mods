@@ -178,7 +178,7 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
             m_player1->togglePlatformerMode(false);
         }
     }
-    void postUpdate(float dt) {
+   void postUpdate(float dt) {
         PlayLayer::postUpdate(dt);
         if (!Mod::get()->getSettingValue<bool>("enabled")) {
             if (m_fields->m_hudLabel) m_fields->m_hudLabel->setVisible(false);
@@ -213,7 +213,7 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
                 FMODAudioEngine::sharedEngine()->resumeAllMusic();
             } else {
                 CCDirector::get()->getScheduler()->setTimeScale(0.01f);
-                FMODAudioEngine::sharedEngine()->pauseAllMusic();
+                FMODAudioEngine::sharedEngine()->pauseAllMusic(true);
             }
         }
 
@@ -350,7 +350,7 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
             case 12: m_fields->m_nineZones = true; msg = "Camara 9 Zonas"; break;
             case 13:
                 CCDirector::get()->getScheduler()->setTimeScale(0.02f);
-                FMODAudioEngine::sharedEngine()->pauseAllMusic();
+                FMODAudioEngine::sharedEngine()->pauseAllMusic(true);
                 if (m_fields->m_flashOverlay) { m_fields->m_flashOverlay->setColor({0, 80, 200}); m_fields->m_flashOverlay->setOpacity(140); }
                 msg = "Crasheo Falso (GeometryDash.exe)"; break;
             case 14: m_fields->m_dvdMode = true; msg = "Logo DVD Rebotando"; break;
@@ -375,7 +375,7 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
             case 28: m_player1->togglePlayerScale(true, true); msg = "Modo Mini"; break;
             case 29: m_player1->flipGravity(!m_player1->m_isUpsideDown, true); msg = "Gravedad Invertida"; break;
             case 30: m_fields->m_rainbowIcon = true; msg = "Disco 80s Arcoiris"; break;
-            case 31: m_player1->m_gravityMod = 0.45f; msg = "Gravedad Lunar"; break;
+case 31: m_player1->m_gravityMod = 0.45f; msg = "Gravedad Lunar"; break;
 case 32: m_player1->m_gravityMod = 1.9f; msg = "Gravedad Pesada"; break;
 case 33: m_fields->m_breathZoom = true; msg = "Zoom Respiracion"; break;
 case 34: m_fields->m_jellyScreen = true; msg = "Efecto Gelatina"; break;

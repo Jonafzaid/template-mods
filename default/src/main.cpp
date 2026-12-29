@@ -74,6 +74,7 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
         float m_dvdVX = 90.0f;
         float m_dvdVY = 70.0f;
         bool m_jellyScreen = false;
+        bool m_breathZoom = false;
     };
 
     bool init(GJGameLevel* level, bool useReplay, bool dontCreateObjects) {
@@ -121,6 +122,7 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
         m_fields->m_rainbowIcon = false;
         m_fields->m_dvdMode = false;
         m_fields->m_jellyScreen = false;
+        m_fields->m_breathZoom = false;
 
         this->setRotation(0.0f);
         this->setScale(1.0f);
@@ -182,7 +184,7 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
         }
 
         if (m_fields->m_flashbang && m_fields->m_flashOverlay) {
-            m_fields->m_flashAlpha -= 55.0f * realDt;
+            m_fields->m_flashAlpha -= 35.0f * realDt;
             if (m_fields->m_flashAlpha < 0.0f) m_fields->m_flashAlpha = 0.0f;
             m_fields->m_flashOverlay->setOpacity(static_cast<GLubyte>(m_fields->m_flashAlpha));
         }
@@ -206,6 +208,10 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
         if (m_fields->m_jellyScreen) {
             this->setScaleX(1.0f + std::sin(m_fields->m_effectClock * 5.0f) * 0.25f);
             this->setScaleY(1.0f + std::cos(m_fields->m_effectClock * 5.0f) * 0.25f);
+        }
+
+        if (m_fields->m_breathZoom) {
+            this->setScale(1.0f + std::sin(m_fields->m_effectClock * 2.5f) * 0.35f);
         }
 
         if (m_fields->m_rainbowIcon) {
@@ -262,8 +268,8 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
         switch (id) {
             case 1: m_fields->m_fps15Mode = true; msg = "Jugar a 15 FPS"; break;
             case 2: this->setScaleX(-1.0f); msg = "Portal Espejo"; break;
-            case 3: m_player1->setVisible(false); msg = "Icono Invisible"; break;
-            case 4: ChaosState::randomVehicleOnJump = true; msg = "Vehiculo Aleatorio al Saltar"; break;
+case 3: m_player1->setVisible(false); msg = "Icono Invisible"; break;
+case 4: ChaosState::randomVehicleOnJump = true; msg = "Vehiculo Aleatorio al Saltar"; break;
 case 5: ChaosState::randomSpinOnJump = true; msg = "Giro del Vehiculo"; break;
 case 6: CCDirector::get()->getScheduler()->setTimeScale(1.65f); msg = "Speedhack 1.65x"; break;
 case 7: CCDirector::get()->getScheduler()->setTimeScale(0.55f); msg = "Camara Lenta 0.55x"; break;
@@ -306,16 +312,16 @@ case 29: m_player1->flipGravity(!m_player1->m_isUpsideDown, true); msg = "Graved
 case 30: m_fields->m_rainbowIcon = true; msg = "Disco 80s Arcoiris"; break;
 case 31: m_player1->m_gravityMod = 0.45f; msg = "Gravedad Lunar"; break;
 case 32: m_player1->m_gravityMod = 1.9f; msg = "Gravedad Pesada"; break;
-case 33: this->setPosition({-90.0f, 0.0f}); msg = "Camara Adelantada"; break;
+case 33: m_fields->m_breathZoom = true; msg = "Zoom Respiracion"; break;
 case 34: m_fields->m_jellyScreen = true; msg = "Efecto Gelatina"; break;
 case 35: m_player1->toggleDartMode(true, true); msg = "Wave Forzado"; break;
 case 36: this->setSkewX(22.0f); msg = "Perspectiva Star Wars"; break;
 case 37: m_player1->setScaleX(1.8f); m_player1->setScaleY(0.4f); msg = "Icono Panqueque"; break;
 case 38: m_player1->setScaleX(0.4f); m_player1->setScaleY(1.9f); msg = "Icono Fideo"; break;
 case 39: this->setPosition({120.0f, 0.0f}); msg = "Camara Atrasada (Sin Vision)"; break;
- case 40: this->destroyPlayer(m_player1, nullptr); msg = "Muerte Automatica (Auto-Kill)"; break;
+case 40: this->destroyPlayer(m_player1, nullptr); msg = "Muerte Automatica (Auto-Kill)"; break;
 }
 m_fields->m_lastEffectText = msg;
-m_fields->m_activeEffectTimer = 5.0f;
+m_fields->m_activeEffectTimer = 8.0f;
 }
 };

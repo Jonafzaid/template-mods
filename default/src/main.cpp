@@ -313,7 +313,7 @@ case 36: this->setSkewX(22.0f); msg = "Perspectiva Star Wars"; break;
 case 37: m_player1->setScaleX(1.8f); m_player1->setScaleY(0.4f); msg = "Icono Panqueque"; break;
 case 38: m_player1->setScaleX(0.4f); m_player1->setScaleY(1.9f); msg = "Icono Fideo"; break;
 case 39: this->setPosition({120.0f, 0.0f}); msg = "Camara Atrasada (Sin Vision)"; break;
-case 40: m_player1->killPlayer(false, false); msg = "Muerte Automatica (Auto-Kill)"; break;
+ case 40: this->destroyPlayer(m_player1, nullptr); msg = "Muerte Automatica (Auto-Kill)"; break;
 }
 m_fields->m_lastEffectText = msg;
 m_fields->m_activeEffectTimer = 5.0f;

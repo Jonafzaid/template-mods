@@ -34,7 +34,7 @@
 			"type": "bool",
 			"name": "Limpiar efectos al morir",
 			"description": "Si lo desactivas, los efectos siguen al reaparecer",
-			"default": false
+			"default": true
 		}
 	}
 }

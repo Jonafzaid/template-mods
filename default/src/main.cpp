@@ -76,6 +76,8 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
         float m_dvdVY = 165.0f;
         bool m_jellyScreen = false;
         bool m_breathZoom = false;
+        bool m_pancakeIcon = false;
+        bool m_noodleIcon = false;
     };
 
     bool init(GJGameLevel* level, bool useReplay, bool dontCreateObjects) {
@@ -115,6 +117,7 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
         PlayLayer::resetLevel();
         if (Mod::get()->getSettingValue<bool>("reset-on-death")) {
             cleanAllEffects();
+            m_fields->m_timer = 0.0f;
         }
     }
 
@@ -139,6 +142,8 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
         m_fields->m_dvdMode = false;
         m_fields->m_jellyScreen = false;
         m_fields->m_breathZoom = false;
+        m_fields->m_pancakeIcon = false;
+        m_fields->m_noodleIcon = false;
 
         this->setRotation(0.0f);
         this->setScale(1.0f);
@@ -148,6 +153,7 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
         this->setSkewY(0.0f);
         this->setPosition({0.0f, 0.0f});
         CCDirector::get()->getScheduler()->setTimeScale(1.0f);
+        FMODAudioEngine::sharedEngine()->resumeAllMusic();
 
         if (m_fields->m_flashOverlay) {
             m_fields->m_flashOverlay->setColor({255, 255, 255});
@@ -204,9 +210,21 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
             if (m_fields->m_fpsAccum >= (1.0f / 15.0f)) {
                 m_fields->m_fpsAccum = 0.0f;
                 CCDirector::get()->getScheduler()->setTimeScale(1.0f);
+                FMODAudioEngine::sharedEngine()->resumeAllMusic();
             } else {
                 CCDirector::get()->getScheduler()->setTimeScale(0.01f);
+                FMODAudioEngine::sharedEngine()->pauseAllMusic();
             }
+        }
+
+        if (m_fields->m_pancakeIcon) {
+            m_player1->setScaleX(1.85f);
+            m_player1->setScaleY(0.38f);
+        }
+
+        if (m_fields->m_noodleIcon) {
+            m_player1->setScaleX(0.38f);
+            m_player1->setScaleY(1.95f);
         }
 
         if (m_fields->m_flashbang && m_fields->m_flashOverlay) {
@@ -332,6 +350,7 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
             case 12: m_fields->m_nineZones = true; msg = "Camara 9 Zonas"; break;
             case 13:
                 CCDirector::get()->getScheduler()->setTimeScale(0.02f);
+                FMODAudioEngine::sharedEngine()->pauseAllMusic();
                 if (m_fields->m_flashOverlay) { m_fields->m_flashOverlay->setColor({0, 80, 200}); m_fields->m_flashOverlay->setOpacity(140); }
                 msg = "Crasheo Falso (GeometryDash.exe)"; break;
             case 14: m_fields->m_dvdMode = true; msg = "Logo DVD Rebotando"; break;
@@ -357,13 +376,13 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
             case 29: m_player1->flipGravity(!m_player1->m_isUpsideDown, true); msg = "Gravedad Invertida"; break;
             case 30: m_fields->m_rainbowIcon = true; msg = "Disco 80s Arcoiris"; break;
             case 31: m_player1->m_gravityMod = 0.45f; msg = "Gravedad Lunar"; break;
-            case 32: m_player1->m_gravityMod = 1.9f; msg = "Gravedad Pesada"; break;
-            case 33: m_fields->m_breathZoom = true; msg = "Zoom Respiracion"; break;
-            case 34: m_fields->m_jellyScreen = true; msg = "Efecto Gelatina"; break;
-            case 35: m_player1->toggleDartMode(true, true); msg = "Wave Forzado"; break;
+case 32: m_player1->m_gravityMod = 1.9f; msg = "Gravedad Pesada"; break;
+case 33: m_fields->m_breathZoom = true; msg = "Zoom Respiracion"; break;
+case 34: m_fields->m_jellyScreen = true; msg = "Efecto Gelatina"; break;
+case 35: m_player1->toggleDartMode(true, true); msg = "Wave Forzado"; break;
 case 36: this->setScale(1.35f); this->setSkewX(18.0f); msg = "Perspectiva Star Wars"; break;
-case 37: m_player1->setScaleX(1.8f); m_player1->setScaleY(0.4f); msg = "Icono Panqueque"; break;
-case 38: m_player1->setScaleX(0.4f); m_player1->setScaleY(1.9f); msg = "Icono Fideo"; break;
+case 37: m_fields->m_pancakeIcon = true; msg = "Icono Panqueque"; break;
+case 38: m_fields->m_noodleIcon = true; msg = "Icono Fideo"; break;
 case 39: ChaosState::shakeOnJump = true; msg = "Terremoto al Saltar"; break;
 case 40: this->destroyPlayer(m_player1, nullptr); msg = "Muerte Automatica (Auto-Kill)"; break;
 }

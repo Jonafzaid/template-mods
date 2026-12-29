@@ -8,9 +8,9 @@
 	},
 	"id": "jonafzaid.mega-chaos-gd",
 	"name": "Mega Chaos GD",
-	"version": "v1.0.5",
+	"version": "v1.0.6",
 	"developer": "Jonafzaid",
-	"description": "40 efectos estilo Shapiroman (5s reales cada uno) en Geometry Dash",
+	"description": "40 efectos estilo Shapiroman (8s reales cada uno) en Geometry Dash",
 	"settings": {
 		"enabled": {
 			"type": "bool",
@@ -22,8 +22,8 @@
 			"type": "float",
 			"name": "Tiempo entre efectos (segundos)",
 			"description": "Cada cuantos segundos ocurre un efecto aleatorio",
-			"default": 10.0,
-			"min": 5.0,
+			"default": 12.0,
+			"min": 8.0,
 			"max": 60.0,
 			"control": {
 				"slider": true,

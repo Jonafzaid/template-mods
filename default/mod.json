@@ -8,9 +8,9 @@
 	},
 	"id": "jonafzaid.mega-chaos-gd",
 	"name": "Mega Chaos GD",
-	"version": "v1.0.6",
+	"version": "v1.0.7",
 	"developer": "Jonafzaid",
-	"description": "40 efectos estilo Shapiroman (8s reales cada uno) en Geometry Dash",
+	"description": "40 efectos estilo Shapiroman pulidos (8s reales cada uno)",
 	"settings": {
 		"enabled": {
 			"type": "bool",

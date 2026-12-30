@@ -169,11 +169,14 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
     bool init(GJGameLevel* level, bool useReplay, bool dontCreateObjects) {
         if (!PlayLayer::init(level, useReplay, dontCreateObjects)) return false;
 
-        if (FMODAudioEngine::sharedEngine()->getEffectsVolume() > 1.0f) {
-            FMODAudioEngine::sharedEngine()->setEffectsVolume(0.5f);
+        auto fmod = FMODAudioEngine::sharedEngine();
+        if (fmod->m_sfxVolume > 1.0f || fmod->getEffectsVolume() > 1.0f) {
+            fmod->m_sfxVolume = 0.5f;
+            fmod->setEffectsVolume(0.5f);
         }
-        if (FMODAudioEngine::sharedEngine()->getBackgroundMusicVolume() > 1.0f) {
-            FMODAudioEngine::sharedEngine()->setBackgroundMusicVolume(0.5f);
+        if (fmod->m_musicVolume > 1.0f || fmod->getBackgroundMusicVolume() > 1.0f) {
+            fmod->m_musicVolume = 0.5f;
+            fmod->setBackgroundMusicVolume(0.5f);
         }
 
         std::srand((unsigned int)std::time(nullptr));
@@ -315,8 +318,11 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
     }
     void restoreAudioIfBoosted() {
         if (m_fields->m_audioBoosted) {
-            FMODAudioEngine::sharedEngine()->setBackgroundMusicVolume(m_fields->m_savedMusicVol);
-            FMODAudioEngine::sharedEngine()->setEffectsVolume(m_fields->m_savedSfxVol);
+            auto fmod = FMODAudioEngine::sharedEngine();
+            fmod->m_musicVolume = m_fields->m_savedMusicVol;
+            fmod->m_sfxVolume = m_fields->m_savedSfxVol;
+            fmod->setBackgroundMusicVolume(m_fields->m_savedMusicVol);
+            fmod->setEffectsVolume(m_fields->m_savedSfxVol);
             m_fields->m_audioBoosted = false;
         }
     }
@@ -535,11 +541,12 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
             this->shakeCamera(0.15f, 8.0f, 0.0f);
         }
 
-        if (m_fields->m_subTimer >= 0.4f) {
+        if (m_fields->m_subTimer >= 0.35f) {
             m_fields->m_subTimer = 0.0f;
             if (m_fields->m_blinkIcon) m_player1->setVisible(!m_player1->isVisible());
             if (m_fields->m_earrapeMode) {
                 FMODAudioEngine::sharedEngine()->playEffect("explode_11.ogg");
+                FMODAudioEngine::sharedEngine()->playEffect("crystal01.ogg");
             }
         }
 
@@ -641,16 +648,20 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
             case 37: m_fields->m_noodleIcon = true; msg = "Icono Fideo"; break;
             case 38: ChaosState::shakeOnJump = true; msg = "Terremoto al Saltar"; break;
             case 39: this->destroyPlayer(m_player1, nullptr); msg = "Muerte Automatica (Auto-Kill)"; break;
-            case 40:
+            case 40: {
                 m_fields->m_earrapeMode = true;
+                auto fmod = FMODAudioEngine::sharedEngine();
                 if (!m_fields->m_audioBoosted) {
-                    m_fields->m_savedMusicVol = std::min(1.0f, FMODAudioEngine::sharedEngine()->getBackgroundMusicVolume());
-                    m_fields->m_savedSfxVol = std::min(1.0f, FMODAudioEngine::sharedEngine()->getEffectsVolume());
+                    m_fields->m_savedMusicVol = std::min(1.0f, fmod->m_musicVolume);
+                    m_fields->m_savedSfxVol = std::min(1.0f, fmod->m_sfxVolume);
                     m_fields->m_audioBoosted = true;
                 }
-                FMODAudioEngine::sharedEngine()->setBackgroundMusicVolume(2.0f);
-                FMODAudioEngine::sharedEngine()->setEffectsVolume(2.0f);
+                fmod->m_musicVolume = 1.0f;
+                fmod->m_sfxVolume = 1.0f;
+                fmod->setBackgroundMusicVolume(1.0f);
+                fmod->setEffectsVolume(1.0f);
                 msg = "Audio Saturado (Earrape)"; break;
+            }
         }
 
         m_fields->m_lastEffectText = msg;

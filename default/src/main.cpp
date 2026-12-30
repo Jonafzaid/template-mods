@@ -52,7 +52,7 @@ class $modify(ChaosPlayer, PlayerObject) {
 };
 
 class $modify(ChaosKeyboard, CCKeyboardDispatcher) {
-    bool dispatchKeyboardMSG(enumKeyCodes key, bool down, bool repeat) {
+    bool dispatchKeyboardMSG(enumKeyCodes key, bool down, bool repeat, double timestamp) {
         if (down && !repeat && ChaosState::deathScreenVisible) {
             if (key == enumKeyCodes::KEY_Enter || key == enumKeyCodes::KEY_Space) {
                 if (auto pl = PlayLayer::get()) {
@@ -62,7 +62,7 @@ class $modify(ChaosKeyboard, CCKeyboardDispatcher) {
                 }
             }
         }
-        return CCKeyboardDispatcher::dispatchKeyboardMSG(key, down, repeat);
+        return CCKeyboardDispatcher::dispatchKeyboardMSG(key, down, repeat, timestamp);
     }
 };
 
@@ -312,7 +312,6 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
         }
         PlayLayer::onQuit();
     }
-
     void cleanAllEffects() {
         ChaosState::resetAll();
         m_fields->m_activeEffectId = 0;
@@ -383,6 +382,7 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
             m_player1->togglePlatformerMode(false);
         }
     }
+
     void postUpdate(float dt) {
         PlayLayer::postUpdate(dt);
         if (m_fields->m_isRenderingGrid) return;
@@ -477,8 +477,7 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
             if (m_fields->m_flashAlpha < 0.0f) m_fields->m_flashAlpha = 0.0f;
             m_fields->m_flashOverlay->setOpacity((GLubyte)m_fields->m_flashAlpha);
         }
-
-        if (m_fields->m_nineScreens && m_fields->m_renderTex && m_fields->m_nineGridNode) {
+                if (m_fields->m_nineScreens && m_fields->m_renderTex && m_fields->m_nineGridNode) {
             m_fields->m_isRenderingGrid = true;
             m_fields->m_nineGridNode->setVisible(false);
             if (m_fields->m_hudLabel) m_fields->m_hudLabel->setVisible(false);
@@ -608,57 +607,57 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
             case 10:
                 m_fields->m_flashbang = true;
                 m_fields->m_flashAlpha = 255.0f;
-            if (m_fields->m_flashOverlay) { m_fields->m_flashOverlay->setColor({255, 255, 255}); m_fields->m_flashOverlay->setOpacity(255); }
-FMODAudioEngine::sharedEngine()->playEffect("explode_11.ogg");
-msg = "Flashbang"; break;
-case 11:
-m_fields->m_screamerTimer = 2.5f;
-if (m_fields->m_flashOverlay) { m_fields->m_flashOverlay->setColor({180, 0, 0}); m_fields->m_flashOverlay->setOpacity(170); }
-FMODAudioEngine::sharedEngine()->setEffectsVolume(3.5f);
-for (int k = 0; k < 4; k++) {
-FMODAudioEngine::sharedEngine()->playEffect("tubo.ogg"_spr);
-}
-msg = "Screamer (LA PALA + TUBO)"; break;
-case 12: m_fields->m_nineScreens = true; msg = "9 Pantallas"; break;
-case 13:
-if (m_fields->m_bsodLayer) m_fields->m_bsodLayer->setVisible(true);
-msg = "Pantallazo Azul (BSOD)"; break;
-case 14: m_fields->m_dvdMode = true; msg = "Logo DVD Rebotando"; break;
-case 15:
-if (m_fields->m_flashOverlay) { m_fields->m_flashOverlay->setColor({40, 175, 40}); m_fields->m_flashOverlay->setOpacity(115); }
-m_player1->setColor({155, 188, 15});
-msg = "Filtro Game Boy"; break;
-case 16: this->setRotation(180.0f); msg = "Pantalla de Cabeza (180)"; break;
-case 17: this->setScaleY(-1.0f); msg = "Espejo Vertical"; break;
-case 18: m_fields->m_drunkCam = true; msg = "Camara Borracha"; break;
-case 19: m_fields->m_spinScreen = true; msg = "Pantalla Giratoria 360"; break;
-case 20: m_fields->m_permaShake = true; msg = "Terremoto"; break;
-case 21: this->setScale(2.2f); msg = "Zoom Extremo"; break;
-case 22: this->setScale(1.6f); msg = "Zoom Cercano"; break;
-case 23: this->setScaleX(1.6f); this->setScaleY(1.0f); msg = "Pantalla Gordita"; break;
-case 24: this->setScaleX(1.0f); this->setScaleY(1.6f); msg = "Pantalla Estirada"; break;
-case 25:
-if (m_fields->m_flashOverlay) { m_fields->m_flashOverlay->setColor({0, 0, 0}); m_fields->m_flashOverlay->setOpacity(235); }
-msg = "Apagon Total"; break;
-case 26: m_fields->m_blinkIcon = true; msg = "Icono Parpadeante"; break;
-case 27: m_fields->m_giantIcon = true; msg = "Icono Gigante"; break;
-case 28: m_player1->togglePlayerScale(true, true); msg = "Modo Mini"; break;
-case 29: m_player1->flipGravity(!m_player1->m_isUpsideDown, true); msg = "Gravedad Invertida"; break;
-case 30: m_fields->m_rainbowIcon = true; msg = "Disco 80s Arcoiris"; break;
-case 31: m_player1->m_gravityMod = 0.45f; msg = "Gravedad Lunar"; break;
-case 32: m_player1->m_gravityMod = 1.9f; msg = "Gravedad Pesada"; break;
-case 33: m_fields->m_breathZoom = true; msg = "Zoom Respiracion"; break;
-case 34: m_fields->m_jellyScreen = true; msg = "Efecto Gelatina"; break;
-case 35: m_player1->toggleDartMode(true, true); msg = "Wave Forzado"; break;
-case 36: this->setScale(1.35f); this->setSkewX(18.0f); msg = "Perspectiva Star Wars"; break;
-case 37: m_fields->m_pancakeIcon = true; msg = "Icono Panqueque"; break;
-case 38: m_fields->m_noodleIcon = true; msg = "Icono Fideo"; break;
-case 39: ChaosState::shakeOnJump = true; msg = "Terremoto al Saltar"; break;
-case 40: this->destroyPlayer(m_player1, nullptr); msg = "Muerte Automatica (Auto-Kill)"; break;
-case 41:
-m_fields->m_earrapeMode = true;
-FMODAudioEngine::sharedEngine()->setBackgroundMusicVolume(3.5f);
-FMODAudioEngine::sharedEngine()->setEffectsVolume(3.5f);
+                if (m_fields->m_flashOverlay) { m_fields->m_flashOverlay->setColor({255, 255, 255}); m_fields->m_flashOverlay->setOpacity(255); }
+                FMODAudioEngine::sharedEngine()->playEffect("explode_11.ogg");
+                msg = "Flashbang"; break;
+            case 11:
+                m_fields->m_screamerTimer = 2.5f;
+                if (m_fields->m_flashOverlay) { m_fields->m_flashOverlay->setColor({180, 0, 0}); m_fields->m_flashOverlay->setOpacity(170); }
+                FMODAudioEngine::sharedEngine()->setEffectsVolume(3.5f);
+                for (int k = 0; k < 4; k++) {
+                    FMODAudioEngine::sharedEngine()->playEffect("tubo.ogg"_spr);
+                }
+                msg = "Screamer (LA PALA + TUBO)"; break;
+            case 12: m_fields->m_nineScreens = true; msg = "9 Pantallas"; break;
+            case 13:
+                if (m_fields->m_bsodLayer) m_fields->m_bsodLayer->setVisible(true);
+                msg = "Pantallazo Azul (BSOD)"; break;
+            case 14: m_fields->m_dvdMode = true; msg = "Logo DVD Rebotando"; break;
+            case 15:
+                if (m_fields->m_flashOverlay) { m_fields->m_flashOverlay->setColor({40, 175, 40}); m_fields->m_flashOverlay->setOpacity(115); }
+                m_player1->setColor({155, 188, 15});
+                msg = "Filtro Game Boy"; break;
+            case 16: this->setRotation(180.0f); msg = "Pantalla de Cabeza (180)"; break;
+            case 17: this->setScaleY(-1.0f); msg = "Espejo Vertical"; break;
+            case 18: m_fields->m_drunkCam = true; msg = "Camara Borracha"; break;
+            case 19: m_fields->m_spinScreen = true; msg = "Pantalla Giratoria 360"; break;
+            case 20: m_fields->m_permaShake = true; msg = "Terremoto"; break;
+            case 21: this->setScale(2.2f); msg = "Zoom Extremo"; break;
+            case 22: this->setScale(1.6f); msg = "Zoom Cercano"; break;
+            case 23: this->setScaleX(1.6f); this->setScaleY(1.0f); msg = "Pantalla Gordita"; break;
+            case 24: this->setScaleX(1.0f); this->setScaleY(1.6f); msg = "Pantalla Estirada"; break;
+            case 25:
+                if (m_fields->m_flashOverlay) { m_fields->m_flashOverlay->setColor({0, 0, 0}); m_fields->m_flashOverlay->setOpacity(235); }
+                msg = "Apagon Total"; break;
+            case 26: m_fields->m_blinkIcon = true; msg = "Icono Parpadeante"; break;
+            case 27: m_fields->m_giantIcon = true; msg = "Icono Gigante"; break;
+            case 28: m_player1->togglePlayerScale(true, true); msg = "Modo Mini"; break;
+            case 29: m_player1->flipGravity(!m_player1->m_isUpsideDown, true); msg = "Gravedad Invertida"; break;
+            case 30: m_fields->m_rainbowIcon = true; msg = "Disco 80s Arcoiris"; break;
+            case 31: m_player1->m_gravityMod = 0.45f; msg = "Gravedad Lunar"; break;
+            case 32: m_player1->m_gravityMod = 1.9f; msg = "Gravedad Pesada"; break;
+            case 33: m_fields->m_breathZoom = true; msg = "Zoom Respiracion"; break;
+            case 34: m_fields->m_jellyScreen = true; msg = "Efecto Gelatina"; break;
+            case 35: m_player1->toggleDartMode(true, true); msg = "Wave Forzado"; break;
+            case 36: this->setScale(1.35f); this->setSkewX(18.0f); msg = "Perspectiva Star Wars"; break;
+            case 37: m_fields->m_pancakeIcon = true; msg = "Icono Panqueque"; break;
+            case 38: m_fields->m_noodleIcon = true; msg = "Icono Fideo"; break;
+            case 39: ChaosState::shakeOnJump = true; msg = "Terremoto al Saltar"; break;
+            case 40: this->destroyPlayer(m_player1, nullptr); msg = "Muerte Automatica (Auto-Kill)"; break;
+            case 41:
+                m_fields->m_earrapeMode = true;
+                FMODAudioEngine::sharedEngine()->setBackgroundMusicVolume(3.5f);
+            FMODAudioEngine::sharedEngine()->setEffectsVolume(3.5f);
 msg = "Audio Saturado (Earrape)"; break;
 }
 m_fields->m_lastEffectText = msg;

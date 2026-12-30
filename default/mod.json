@@ -8,12 +8,13 @@
 	},
 	"id": "jonafzaid.mega-chaos-gd",
 	"name": "Mega Chaos GD",
-	"version": "v1.1.0",
+	"version": "v1.2.0",
 	"developer": "Jonafzaid",
-	"description": "40 efectos estilo Shapiroman configurables (8s reales cada uno)",
+	"description": "41 efectos estilo Shapiroman + pantalla de muerte con consejos",
 	"resources": {
 		"files": [
-			"pala.png"
+			"pala.png",
+			"tubo.ogg"
 		]
 	},
 	"settings": {
@@ -41,6 +42,12 @@
 			"description": "Si lo desactivas, los efectos siguen al reaparecer",
 			"default": true
 		},
+		"death-screen": {
+			"type": "bool",
+			"name": "Pantalla de muerte con consejos",
+			"description": "Muestra con que efecto moriste y como evitarlo (Enter para reintentar)",
+			"default": true
+		},
 		"eff-1": { "type": "bool", "name": "1. Jugar a 15 FPS", "default": true },
 		"eff-2": { "type": "bool", "name": "2. Portal Espejo", "default": true },
 		"eff-3": { "type": "bool", "name": "3. Icono Invisible", "default": true },
@@ -51,7 +58,7 @@
 		"eff-8": { "type": "bool", "name": "8. Pausa del Juego", "default": true },
 		"eff-9": { "type": "bool", "name": "9. Modo Plataforma", "default": true },
 		"eff-10": { "type": "bool", "name": "10. Flashbang", "default": true },
-		"eff-11": { "type": "bool", "name": "11. Screamer (La Pala)", "default": true },
+		"eff-11": { "type": "bool", "name": "11. Screamer (La Pala + Tubo)", "default": true },
 		"eff-12": { "type": "bool", "name": "12. 9 Pantallas", "default": true },
 		"eff-13": { "type": "bool", "name": "13. Pantallazo Azul (BSOD)", "default": true },
 		"eff-14": { "type": "bool", "name": "14. Logo DVD Rebotando", "default": true },
@@ -80,6 +87,7 @@
 		"eff-37": { "type": "bool", "name": "37. Icono Panqueque", "default": true },
 		"eff-38": { "type": "bool", "name": "38. Icono Fideo", "default": true },
 		"eff-39": { "type": "bool", "name": "39. Terremoto al Saltar", "default": true },
-		"eff-40": { "type": "bool", "name": "40. Muerte Automatica (Auto-Kill)", "default": true }
+		"eff-40": { "type": "bool", "name": "40. Muerte Automatica (Auto-Kill)", "default": true },
+		"eff-41": { "type": "bool", "name": "41. Audio Saturado (Earrape)", "default": true }
 	}
 }

@@ -10,12 +10,10 @@ using namespace geode::prelude;
 
 namespace ChaosState {
     bool randomVehicleOnJump = false;
-    bool randomSpinOnJump = false;
     bool shakeOnJump = false;
 
     void resetAll() {
         randomVehicleOnJump = false;
-        randomSpinOnJump = false;
         shakeOnJump = false;
     }
 }
@@ -35,10 +33,6 @@ class $modify(ChaosPlayer, PlayerObject) {
             else if (v == 6) this->toggleSpiderMode(true, true);
             else this->toggleSwingMode(true, true);
         }
-        if (ChaosState::randomSpinOnJump) {
-            float rot = (float)((std::rand() % 360) - 180);
-            this->setRotation(rot);
-        }
         if (ChaosState::shakeOnJump) {
             if (auto pl = PlayLayer::get()) pl->shakeCamera(0.3f, 12.0f, 0.0f);
         }
@@ -49,6 +43,7 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
     struct Fields {
         CCLabelBMFont* m_hudLabel = nullptr;
         CCLayerColor* m_flashOverlay = nullptr;
+        CCLayerColor* m_bsodLayer = nullptr;
         CCLayerColor* m_dvdBox = nullptr;
         ccColor3B m_savedColor = {255, 255, 255};
         bool m_hasSavedColor = false;
@@ -61,6 +56,7 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
 
         bool m_fps15Mode = false;
         float m_fpsAccum = 0.0f;
+        bool m_spinVehicle = false;
         bool m_drunkCam = false;
         bool m_spinScreen = false;
         bool m_permaShake = false;
@@ -87,8 +83,28 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
         auto winSize = CCDirector::get()->getWinSize();
 
         m_fields->m_flashOverlay = CCLayerColor::create({255, 255, 255, 0});
-        m_fields->m_flashOverlay->setZOrder(997);
+        m_fields->m_flashOverlay->setZOrder(996);
         this->addChild(m_fields->m_flashOverlay);
+
+        m_fields->m_bsodLayer = CCLayerColor::create({0, 102, 204, 245});
+        auto sadFace = CCLabelBMFont::create(":(", "bigFont.fnt");
+        sadFace->setPosition({95.0f, winSize.height - 65.0f});
+        sadFace->setScale(1.4f);
+        m_fields->m_bsodLayer->addChild(sadFace);
+
+        auto bsodTitle = CCLabelBMFont::create("Tu PC tuvo un problema y necesita reiniciarse.", "goldFont.fnt");
+        bsodTitle->setPosition({winSize.width / 2.0f, winSize.height / 2.0f + 15.0f});
+        bsodTitle->setScale(0.62f);
+        m_fields->m_bsodLayer->addChild(bsodTitle);
+
+        auto bsodSub = CCLabelBMFont::create("Codigo de detencion: GEOMETRY_DASH_CHAOS_CRASH", "chatFont.fnt");
+        bsodSub->setPosition({winSize.width / 2.0f, winSize.height / 2.0f - 25.0f});
+        bsodSub->setScale(0.85f);
+        m_fields->m_bsodLayer->addChild(bsodSub);
+
+        m_fields->m_bsodLayer->setVisible(false);
+        m_fields->m_bsodLayer->setZOrder(997);
+        this->addChild(m_fields->m_bsodLayer);
 
         m_fields->m_dvdBox = CCLayerColor::create({255, 0, 120, 235}, 125.0f, 65.0f);
         auto dvdText = CCLabelBMFont::create("DVD", "bigFont.fnt");
@@ -117,7 +133,6 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
         PlayLayer::resetLevel();
         if (Mod::get()->getSettingValue<bool>("reset-on-death")) {
             cleanAllEffects();
-            m_fields->m_timer = 0.0f;
         }
     }
 
@@ -129,8 +144,10 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
     void cleanAllEffects() {
         ChaosState::resetAll();
         m_fields->m_activeEffectTimer = 0.0f;
+        m_fields->m_timer = 0.0f;
         m_fields->m_fps15Mode = false;
         m_fields->m_fpsAccum = 0.0f;
+        m_fields->m_spinVehicle = false;
         m_fields->m_drunkCam = false;
         m_fields->m_spinScreen = false;
         m_fields->m_permaShake = false;
@@ -160,6 +177,10 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
             m_fields->m_flashOverlay->setOpacity(0);
         }
 
+        if (m_fields->m_bsodLayer) {
+            m_fields->m_bsodLayer->setVisible(false);
+        }
+
         if (m_fields->m_dvdBox) {
             m_fields->m_dvdBox->setVisible(false);
         }
@@ -174,11 +195,14 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
             m_player1->setScaleX(1.0f);
             m_player1->setScaleY(1.0f);
             m_player1->setRotation(0.0f);
+            if (m_player1->m_iconSprite) {
+                m_player1->m_iconSprite->setRotation(0.0f);
+            }
             m_player1->m_gravityMod = 1.0f;
             m_player1->togglePlatformerMode(false);
         }
     }
-   void postUpdate(float dt) {
+    void postUpdate(float dt) {
         PlayLayer::postUpdate(dt);
         if (!Mod::get()->getSettingValue<bool>("enabled")) {
             if (m_fields->m_hudLabel) m_fields->m_hudLabel->setVisible(false);
@@ -215,6 +239,10 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
                 CCDirector::get()->getScheduler()->setTimeScale(0.01f);
                 FMODAudioEngine::sharedEngine()->pauseAllMusic(true);
             }
+        }
+
+        if (m_fields->m_spinVehicle && m_player1->m_iconSprite) {
+            m_player1->m_iconSprite->setRotation(m_player1->m_iconSprite->getRotation() + 720.0f * realDt);
         }
 
         if (m_fields->m_pancakeIcon) {
@@ -331,7 +359,7 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
             case 2: this->setScaleX(-1.0f); msg = "Portal Espejo"; break;
             case 3: m_player1->setVisible(false); msg = "Icono Invisible"; break;
             case 4: ChaosState::randomVehicleOnJump = true; msg = "Vehiculo Aleatorio al Saltar"; break;
-            case 5: ChaosState::randomSpinOnJump = true; msg = "Giro del Vehiculo"; break;
+            case 5: m_fields->m_spinVehicle = true; msg = "Giro del Vehiculo"; break;
             case 6: CCDirector::get()->getScheduler()->setTimeScale(1.65f); msg = "Speedhack 1.65x"; break;
             case 7: CCDirector::get()->getScheduler()->setTimeScale(0.55f); msg = "Camara Lenta 0.55x"; break;
             case 8: this->pauseGame(false); msg = "Pausa del Juego"; break;
@@ -349,10 +377,8 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
                 msg = "Screamer"; break;
             case 12: m_fields->m_nineZones = true; msg = "Camara 9 Zonas"; break;
             case 13:
-                CCDirector::get()->getScheduler()->setTimeScale(0.02f);
-                FMODAudioEngine::sharedEngine()->pauseAllMusic(true);
-                if (m_fields->m_flashOverlay) { m_fields->m_flashOverlay->setColor({0, 80, 200}); m_fields->m_flashOverlay->setOpacity(140); }
-                msg = "Crasheo Falso (GeometryDash.exe)"; break;
+                if (m_fields->m_bsodLayer) m_fields->m_bsodLayer->setVisible(true);
+                msg = "Pantallazo Azul (BSOD)"; break;
             case 14: m_fields->m_dvdMode = true; msg = "Logo DVD Rebotando"; break;
             case 15:
                 if (m_fields->m_flashOverlay) { m_fields->m_flashOverlay->setColor({40, 175, 40}); m_fields->m_flashOverlay->setOpacity(115); }
@@ -375,7 +401,7 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
             case 28: m_player1->togglePlayerScale(true, true); msg = "Modo Mini"; break;
             case 29: m_player1->flipGravity(!m_player1->m_isUpsideDown, true); msg = "Gravedad Invertida"; break;
             case 30: m_fields->m_rainbowIcon = true; msg = "Disco 80s Arcoiris"; break;
-case 31: m_player1->m_gravityMod = 0.45f; msg = "Gravedad Lunar"; break;
+            case 31: m_player1->m_gravityMod = 0.45f; msg = "Gravedad Lunar"; break;
 case 32: m_player1->m_gravityMod = 1.9f; msg = "Gravedad Pesada"; break;
 case 33: m_fields->m_breathZoom = true; msg = "Zoom Respiracion"; break;
 case 34: m_fields->m_jellyScreen = true; msg = "Efecto Gelatina"; break;

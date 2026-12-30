@@ -1,90 +1,4 @@
-{
-	"geode": "5.11.2",
-	"gd": {
-		"win": "2.2081",
-		"android": "2.2081",
-		"mac": "2.2081",
-		"ios": "2.2081"
-	},
-	"id": "jonafzaid.mega-chaos-gd",
-	"name": "Mega Chaos GD",
-	"version": "v1.2.1",
-	"developer": "Jonafzaid",
-	"description": "40 efectos estilo Shapiroman + pantalla de muerte con consejos",
-	"settings": {
-		"enabled": {
-			"type": "bool",
-			"name": "Activar Mod",
-			"description": "Enciende o apaga los efectos aleatorios",
-			"default": true
-		},
-		"cooldown": {
-			"type": "float",
-			"name": "Tiempo entre efectos (segundos)",
-			"description": "Cada cuantos segundos ocurre un efecto aleatorio",
-			"default": 12.0,
-			"min": 8.0,
-			"max": 60.0,
-			"control": {
-				"slider": true,
-				"slider-step": 1.0
-			}
-		},
-		"reset-on-death": {
-			"type": "bool",
-			"name": "Limpiar efectos al morir",
-			"description": "Si lo desactivas, los efectos siguen al reaparecer",
-			"default": true
-		},
-		"death-screen": {
-			"type": "bool",
-			"name": "Pantalla de muerte con consejos",
-			"description": "Muestra con que efecto moriste y como evitarlo (Enter para reintentar)",
-			"default": true
-		},
-		"eff-1": { "type": "bool", "name": "1. Jugar a 15 FPS", "default": true },
-		"eff-2": { "type": "bool", "name": "2. Portal Espejo", "default": true },
-		"eff-3": { "type": "bool", "name": "3. Icono Invisible", "default": true },
-		"eff-4": { "type": "bool", "name": "4. Vehiculo Aleatorio al Saltar", "default": true },
-		"eff-5": { "type": "bool", "name": "5. Giro del Vehiculo", "default": true },
-		"eff-6": { "type": "bool", "name": "6. Speedhack 1.65x", "default": true },
-		"eff-7": { "type": "bool", "name": "7. Camara Lenta 0.55x", "default": true },
-		"eff-8": { "type": "bool", "name": "8. Pausa del Juego", "default": true },
-		"eff-9": { "type": "bool", "name": "9. Modo Plataforma", "default": true },
-		"eff-10": { "type": "bool", "name": "10. Flashbang", "default": true },
-		"eff-11": { "type": "bool", "name": "11. 9 Pantallas", "default": true },
-		"eff-12": { "type": "bool", "name": "12. Pantallazo Azul (BSOD)", "default": true },
-		"eff-13": { "type": "bool", "name": "13. Logo DVD Rebotando", "default": true },
-		"eff-14": { "type": "bool", "name": "14. Filtro Game Boy", "default": true },
-		"eff-15": { "type": "bool", "name": "15. Pantalla de Cabeza (180)", "default": true },
-		"eff-16": { "type": "bool", "name": "16. Espejo Vertical", "default": true },
-		"eff-17": { "type": "bool", "name": "17. Camara Borracha", "default": true },
-		"eff-18": { "type": "bool", "name": "18. Pantalla Giratoria 360", "default": true },
-		"eff-19": { "type": "bool", "name": "19. Terremoto", "default": true },
-		"eff-20": { "type": "bool", "name": "20. Zoom Extremo", "default": true },
-		"eff-21": { "type": "bool", "name": "21. Zoom Cercano", "default": true },
-		"eff-22": { "type": "bool", "name": "22. Pantalla Gordita", "default": true },
-		"eff-23": { "type": "bool", "name": "23. Pantalla Estirada", "default": true },
-		"eff-24": { "type": "bool", "name": "24. Apagon Total", "default": true },
-		"eff-25": { "type": "bool", "name": "25. Icono Parpadeante", "default": true },
-		"eff-26": { "type": "bool", "name": "26. Icono Gigante", "default": true },
-		"eff-27": { "type": "bool", "name": "27. Modo Mini", "default": true },
-		"eff-28": { "type": "bool", "name": "28. Gravedad Invertida", "default": true },
-		"eff-29": { "type": "bool", "name": "29. Disco 80s Arcoiris", "default": true },
-		"eff-30": { "type": "bool", "name": "30. Gravedad Lunar", "default": true },
-		"eff-31": { "type": "bool", "name": "31. Gravedad Pesada", "default": true },
-		"eff-32": { "type": "bool", "name": "32. Zoom Respiracion", "default": true },
-		"eff-33": { "type": "bool", "name": "33. Efecto Gelatina", "default": true },
-		"eff-34": { "type": "bool", "name": "34. Wave Forzado", "default": true },
-		"eff-35": { "type": "bool", "name": "35. Perspectiva Star Wars", "default": true },
-		"eff-36": { "type": "bool", "name": "36. Icono Panqueque", "default": true },
-		"eff-37": { "type": "bool", "name": "37. Icono Fideo", "default": true },
-		"eff-38": { "type": "bool", "name": "38. Terremoto al Saltar", "default": true },
-		"eff-39": { "type": "bool", "name": "39. Muerte Automatica (Auto-Kill)", "default": true },
-		"eff-40": { "type": "bool", "name": "40. Audio Saturado (Earrape)", "default": true }
-	}
-}
-                    #include <Geode/Geode.hpp>
+#include <Geode/Geode.hpp>
 #include <Geode/modify/PlayLayer.hpp>
 #include <Geode/modify/PlayerObject.hpp>
 #include <Geode/modify/CCKeyboardDispatcher.hpp>
@@ -252,7 +166,7 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
             default: return "Consejo: Esquiva los pinchos y manten la concentracion!";
         }
     }
-                        bool init(GJGameLevel* level, bool useReplay, bool dontCreateObjects) {
+    bool init(GJGameLevel* level, bool useReplay, bool dontCreateObjects) {
         if (!PlayLayer::init(level, useReplay, dontCreateObjects)) return false;
 
         if (FMODAudioEngine::sharedEngine()->getEffectsVolume() > 1.0f) {
@@ -399,7 +313,7 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
         }
         PlayLayer::onQuit();
     }
-                        void restoreAudioIfBoosted() {
+    void restoreAudioIfBoosted() {
         if (m_fields->m_audioBoosted) {
             FMODAudioEngine::sharedEngine()->setBackgroundMusicVolume(m_fields->m_savedMusicVol);
             FMODAudioEngine::sharedEngine()->setEffectsVolume(m_fields->m_savedSfxVol);
@@ -558,7 +472,7 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
             if (m_fields->m_flashAlpha < 0.0f) m_fields->m_flashAlpha = 0.0f;
             m_fields->m_flashOverlay->setOpacity((GLubyte)m_fields->m_flashAlpha);
         }
-                if (m_fields->m_nineScreens && m_fields->m_renderTex && m_fields->m_nineGridNode) {
+		        if (m_fields->m_nineScreens && m_fields->m_renderTex && m_fields->m_nineGridNode) {
             m_fields->m_isRenderingGrid = true;
             m_fields->m_nineGridNode->setVisible(false);
             if (m_fields->m_hudLabel) m_fields->m_hudLabel->setVisible(false);
@@ -738,7 +652,8 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
                 FMODAudioEngine::sharedEngine()->setEffectsVolume(2.0f);
                 msg = "Audio Saturado (Earrape)"; break;
         }
-m_fields->m_lastEffectText = msg;
-m_fields->m_activeEffectTimer = 8.0f;
+
+        m_fields->m_lastEffectText = msg;
+		m_fields->m_activeEffectTimer = 8.0f;
 }
 };

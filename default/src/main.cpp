@@ -5,16 +5,19 @@
 #include <ctime>
 #include <cmath>
 #include <string>
+#include <vector>
 
 using namespace geode::prelude;
 
 namespace ChaosState {
     bool randomVehicleOnJump = false;
     bool shakeOnJump = false;
+    float jumpShakeTimer = 0.0f;
 
     void resetAll() {
         randomVehicleOnJump = false;
         shakeOnJump = false;
+        jumpShakeTimer = 0.0f;
     }
 }
 
@@ -34,7 +37,7 @@ class $modify(ChaosPlayer, PlayerObject) {
             else this->toggleSwingMode(true, true);
         }
         if (ChaosState::shakeOnJump) {
-            if (auto pl = PlayLayer::get()) pl->shakeCamera(0.3f, 12.0f, 0.0f);
+            ChaosState::jumpShakeTimer = 0.35f;
         }
     }
 };
@@ -45,6 +48,11 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
         CCLayerColor* m_flashOverlay = nullptr;
         CCLayerColor* m_bsodLayer = nullptr;
         CCLayerColor* m_dvdBox = nullptr;
+        CCSprite* m_palaSprite = nullptr;
+        CCRenderTexture* m_renderTex = nullptr;
+        CCNode* m_nineGridNode = nullptr;
+        bool m_isRenderingGrid = false;
+
         ccColor3B m_savedColor = {255, 255, 255};
         bool m_hasSavedColor = false;
 
@@ -63,7 +71,7 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
         bool m_blinkIcon = false;
         bool m_flashbang = false;
         float m_flashAlpha = 0.0f;
-        bool m_nineZones = false;
+        bool m_nineScreens = false;
         bool m_rainbowIcon = false;
         bool m_dvdMode = false;
         float m_dvdX = 120.0f;
@@ -74,6 +82,8 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
         bool m_breathZoom = false;
         bool m_pancakeIcon = false;
         bool m_noodleIcon = false;
+        bool m_giantIcon = false;
+        float m_screamerTimer = 0.0f;
     };
 
     bool init(GJGameLevel* level, bool useReplay, bool dontCreateObjects) {
@@ -82,9 +92,43 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
         std::srand((unsigned int)std::time(nullptr));
         auto winSize = CCDirector::get()->getWinSize();
 
+        m_fields->m_renderTex = CCRenderTexture::create((int)winSize.width, (int)winSize.height);
+        m_fields->m_renderTex->retain();
+
+        m_fields->m_nineGridNode = CCNode::create();
+        m_fields->m_nineGridNode->setZOrder(990);
+        m_fields->m_nineGridNode->setVisible(false);
+        for (int row = 0; row < 3; row++) {
+            for (int col = 0; col < 3; col++) {
+                auto spr = CCSprite::createWithTexture(m_fields->m_renderTex->getSprite()->getTexture());
+                spr->setFlipY(true);
+                spr->setScale(1.0f / 3.0f);
+                spr->setPosition({
+                    (col + 0.5f) * (winSize.width / 3.0f),
+                    (row + 0.5f) * (winSize.height / 3.0f)
+                });
+                m_fields->m_nineGridNode->addChild(spr);
+            }
+        }
+        this->addChild(m_fields->m_nineGridNode);
+
         m_fields->m_flashOverlay = CCLayerColor::create({255, 255, 255, 0});
-        m_fields->m_flashOverlay->setZOrder(996);
+        m_fields->m_flashOverlay->setZOrder(995);
         this->addChild(m_fields->m_flashOverlay);
+
+        m_fields->m_palaSprite = CCSprite::create("pala.png"_spr);
+        if (!m_fields->m_palaSprite) {
+            m_fields->m_palaSprite = CCSprite::createWithSpriteFrameName("GJ_deleteIcon_001.png");
+        }
+        if (m_fields->m_palaSprite) {
+            m_fields->m_palaSprite->setPosition({winSize.width / 2.0f, winSize.height / 2.0f});
+            float scaleX = (winSize.width * 0.75f) / m_fields->m_palaSprite->getContentSize().width;
+            float scaleY = (winSize.height * 0.85f) / m_fields->m_palaSprite->getContentSize().height;
+            m_fields->m_palaSprite->setScale(std::min(scaleX, scaleY));
+            m_fields->m_palaSprite->setVisible(false);
+            m_fields->m_palaSprite->setZOrder(996);
+            this->addChild(m_fields->m_palaSprite);
+        }
 
         m_fields->m_bsodLayer = CCLayerColor::create({0, 102, 204, 245});
         auto sadFace = CCLabelBMFont::create(":(", "bigFont.fnt");
@@ -138,6 +182,10 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
 
     void onQuit() {
         cleanAllEffects();
+        if (m_fields->m_renderTex) {
+            m_fields->m_renderTex->release();
+            m_fields->m_renderTex = nullptr;
+        }
         PlayLayer::onQuit();
     }
 
@@ -154,13 +202,15 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
         m_fields->m_blinkIcon = false;
         m_fields->m_flashbang = false;
         m_fields->m_flashAlpha = 0.0f;
-        m_fields->m_nineZones = false;
+        m_fields->m_nineScreens = false;
         m_fields->m_rainbowIcon = false;
         m_fields->m_dvdMode = false;
         m_fields->m_jellyScreen = false;
         m_fields->m_breathZoom = false;
         m_fields->m_pancakeIcon = false;
         m_fields->m_noodleIcon = false;
+        m_fields->m_giantIcon = false;
+        m_fields->m_screamerTimer = 0.0f;
 
         this->setRotation(0.0f);
         this->setScale(1.0f);
@@ -171,6 +221,9 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
         this->setPosition({0.0f, 0.0f});
         CCDirector::get()->getScheduler()->setTimeScale(1.0f);
         FMODAudioEngine::sharedEngine()->resumeAllMusic();
+
+        if (m_fields->m_nineGridNode) m_fields->m_nineGridNode->setVisible(false);
+        if (m_fields->m_palaSprite) m_fields->m_palaSprite->setVisible(false);
 
         if (m_fields->m_flashOverlay) {
             m_fields->m_flashOverlay->setColor({255, 255, 255});
@@ -204,6 +257,7 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
     }
     void postUpdate(float dt) {
         PlayLayer::postUpdate(dt);
+        if (m_fields->m_isRenderingGrid) return;
         if (!Mod::get()->getSettingValue<bool>("enabled")) {
             if (m_fields->m_hudLabel) m_fields->m_hudLabel->setVisible(false);
             return;
@@ -229,6 +283,36 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
             }
         }
 
+        if (ChaosState::jumpShakeTimer > 0.0f) {
+            ChaosState::jumpShakeTimer -= realDt;
+            float rx = (float)((std::rand() % 30) - 15);
+            float ry = (float)((std::rand() % 30) - 15);
+            float rr = (float)((std::rand() % 10) - 5);
+            this->setScale(1.08f);
+            this->setPosition({rx, ry});
+            this->setRotation(rr);
+            if (ChaosState::jumpShakeTimer <= 0.0f) {
+                this->setScale(1.0f);
+                this->setPosition({0.0f, 0.0f});
+                this->setRotation(0.0f);
+            }
+        }
+
+        if (m_fields->m_screamerTimer > 0.0f) {
+            m_fields->m_screamerTimer -= realDt;
+            float sx = (float)((std::rand() % 24) - 12);
+            float sy = (float)((std::rand() % 24) - 12);
+            auto winSize = CCDirector::get()->getWinSize();
+            if (m_fields->m_palaSprite) {
+                m_fields->m_palaSprite->setVisible(true);
+                m_fields->m_palaSprite->setPosition({winSize.width / 2.0f + sx, winSize.height / 2.0f + sy});
+            }
+            if (m_fields->m_screamerTimer <= 0.0f) {
+                if (m_fields->m_palaSprite) m_fields->m_palaSprite->setVisible(false);
+                if (m_fields->m_flashOverlay) m_fields->m_flashOverlay->setOpacity(0);
+            }
+        }
+
         if (m_fields->m_fps15Mode) {
             m_fields->m_fpsAccum += realDt;
             if (m_fields->m_fpsAccum >= (1.0f / 15.0f)) {
@@ -243,6 +327,10 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
 
         if (m_fields->m_spinVehicle && m_player1->m_iconSprite) {
             m_player1->m_iconSprite->setRotation(m_player1->m_iconSprite->getRotation() + 720.0f * realDt);
+        }
+
+        if (m_fields->m_giantIcon) {
+            m_player1->setScale(2.3f);
         }
 
         if (m_fields->m_pancakeIcon) {
@@ -261,12 +349,18 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
             m_fields->m_flashOverlay->setOpacity((GLubyte)m_fields->m_flashAlpha);
         }
 
-        if (m_fields->m_nineZones) {
-            int cell = ((int)(m_fields->m_effectClock * 5.0f)) % 9;
-            float gx = (cell % 3 - 1) * 90.0f;
-            float gy = (cell / 3 - 1) * 55.0f;
-            this->setScale(1.55f);
-            this->setPosition({gx, gy});
+        if (m_fields->m_nineScreens && m_fields->m_renderTex && m_fields->m_nineGridNode) {
+            m_fields->m_isRenderingGrid = true;
+            m_fields->m_nineGridNode->setVisible(false);
+            if (m_fields->m_hudLabel) m_fields->m_hudLabel->setVisible(false);
+
+            m_fields->m_renderTex->beginWithClear(0, 0, 0, 1);
+            this->visit();
+            m_fields->m_renderTex->end();
+
+            if (m_fields->m_hudLabel) m_fields->m_hudLabel->setVisible(true);
+            m_fields->m_nineGridNode->setVisible(true);
+            m_fields->m_isRenderingGrid = false;
         }
 
         if (m_fields->m_dvdMode && m_fields->m_dvdBox) {
@@ -351,7 +445,21 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
     void triggerShapiroEffect() {
         cleanAllEffects();
 
-        int id = (std::rand() % 40) + 1;
+        std::vector<int> enabledPool;
+        for (int i = 1; i <= 40; i++) {
+            std::string key = "eff-" + std::to_string(i);
+            if (Mod::get()->getSettingValue<bool>(key)) {
+                enabledPool.push_back(i);
+            }
+        }
+
+        if (enabledPool.empty()) {
+            m_fields->m_lastEffectText = "Activa al menos 1 efecto en ajustes";
+            m_fields->m_activeEffectTimer = 3.0f;
+            return;
+        }
+
+        int id = enabledPool[std::rand() % enabledPool.size()];
         std::string msg = "Efecto #" + std::to_string(id);
 
         switch (id) {
@@ -371,37 +479,38 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
                 FMODAudioEngine::sharedEngine()->playEffect("explode_11.ogg");
                 msg = "Flashbang"; break;
             case 11:
-                if (m_fields->m_flashOverlay) { m_fields->m_flashOverlay->setColor({200, 0, 0}); m_fields->m_flashOverlay->setOpacity(180); }
-                FMODAudioEngine::sharedEngine()->playEffect("explode_11.ogg");
-                this->shakeCamera(1.5f, 20.0f, 0.0f);
-                msg = "Screamer"; break;
-            case 12: m_fields->m_nineZones = true; msg = "Camara 9 Zonas"; break;
-            case 13:
-                if (m_fields->m_bsodLayer) m_fields->m_bsodLayer->setVisible(true);
-                msg = "Pantallazo Azul (BSOD)"; break;
-            case 14: m_fields->m_dvdMode = true; msg = "Logo DVD Rebotando"; break;
-            case 15:
-                if (m_fields->m_flashOverlay) { m_fields->m_flashOverlay->setColor({40, 175, 40}); m_fields->m_flashOverlay->setOpacity(115); }
-                m_player1->setColor({155, 188, 15});
-                msg = "Filtro Game Boy"; break;
-            case 16: this->setRotation(180.0f); msg = "Pantalla de Cabeza (180)"; break;
-            case 17: this->setScaleY(-1.0f); msg = "Espejo Vertical"; break;
-            case 18: m_fields->m_drunkCam = true; msg = "Camara Borracha"; break;
-            case 19: m_fields->m_spinScreen = true; msg = "Pantalla Giratoria 360"; break;
-            case 20: m_fields->m_permaShake = true; msg = "Terremoto"; break;
-            case 21: this->setScale(2.2f); msg = "Zoom Extremo"; break;
-            case 22: this->setScale(1.6f); msg = "Zoom Cercano"; break;
-            case 23: this->setScaleX(1.6f); this->setScaleY(1.0f); msg = "Pantalla Gordita"; break;
-            case 24: this->setScaleX(1.0f); this->setScaleY(1.6f); msg = "Pantalla Estirada"; break;
-            case 25:
-                if (m_fields->m_flashOverlay) { m_fields->m_flashOverlay->setColor({0, 0, 0}); m_fields->m_flashOverlay->setOpacity(235); }
-                msg = "Apagon Total"; break;
-            case 26: m_fields->m_blinkIcon = true; msg = "Icono Parpadeante"; break;
-            case 27: m_player1->setScale(2.4f); msg = "Icono Gigante"; break;
-            case 28: m_player1->togglePlayerScale(true, true); msg = "Modo Mini"; break;
-            case 29: m_player1->flipGravity(!m_player1->m_isUpsideDown, true); msg = "Gravedad Invertida"; break;
-            case 30: m_fields->m_rainbowIcon = true; msg = "Disco 80s Arcoiris"; break;
-            case 31: m_player1->m_gravityMod = 0.45f; msg = "Gravedad Lunar"; break;
+                m_fields->m_screamerTimer = 2.5f;
+            if (m_fields->m_flashOverlay) { m_fields->m_flashOverlay->setColor({180, 0, 0}); m_fields->m_flashOverlay->setOpacity(170); }
+FMODAudioEngine::sharedEngine()->playEffect("explode_11.ogg");
+FMODAudioEngine::sharedEngine()->playEffect("screamer.ogg"_spr);
+msg = "Screamer (LA PALA)"; break;
+case 12: m_fields->m_nineScreens = true; msg = "9 Pantallas"; break;
+case 13:
+if (m_fields->m_bsodLayer) m_fields->m_bsodLayer->setVisible(true);
+msg = "Pantallazo Azul (BSOD)"; break;
+case 14: m_fields->m_dvdMode = true; msg = "Logo DVD Rebotando"; break;
+case 15:
+if (m_fields->m_flashOverlay) { m_fields->m_flashOverlay->setColor({40, 175, 40}); m_fields->m_flashOverlay->setOpacity(115); }
+m_player1->setColor({155, 188, 15});
+msg = "Filtro Game Boy"; break;
+case 16: this->setRotation(180.0f); msg = "Pantalla de Cabeza (180)"; break;
+case 17: this->setScaleY(-1.0f); msg = "Espejo Vertical"; break;
+case 18: m_fields->m_drunkCam = true; msg = "Camara Borracha"; break;
+case 19: m_fields->m_spinScreen = true; msg = "Pantalla Giratoria 360"; break;
+case 20: m_fields->m_permaShake = true; msg = "Terremoto"; break;
+case 21: this->setScale(2.2f); msg = "Zoom Extremo"; break;
+case 22: this->setScale(1.6f); msg = "Zoom Cercano"; break;
+case 23: this->setScaleX(1.6f); this->setScaleY(1.0f); msg = "Pantalla Gordita"; break;
+case 24: this->setScaleX(1.0f); this->setScaleY(1.6f); msg = "Pantalla Estirada"; break;
+case 25:
+if (m_fields->m_flashOverlay) { m_fields->m_flashOverlay->setColor({0, 0, 0}); m_fields->m_flashOverlay->setOpacity(235); }
+msg = "Apagon Total"; break;
+case 26: m_fields->m_blinkIcon = true; msg = "Icono Parpadeante"; break;
+case 27: m_fields->m_giantIcon = true; msg = "Icono Gigante"; break;
+case 28: m_player1->togglePlayerScale(true, true); msg = "Modo Mini"; break;
+case 29: m_player1->flipGravity(!m_player1->m_isUpsideDown, true); msg = "Gravedad Invertida"; break;
+case 30: m_fields->m_rainbowIcon = true; msg = "Disco 80s Arcoiris"; break;
+case 31: m_player1->m_gravityMod = 0.45f; msg = "Gravedad Lunar"; break;
 case 32: m_player1->m_gravityMod = 1.9f; msg = "Gravedad Pesada"; break;
 case 33: m_fields->m_breathZoom = true; msg = "Zoom Respiracion"; break;
 case 34: m_fields->m_jellyScreen = true; msg = "Efecto Gelatina"; break;

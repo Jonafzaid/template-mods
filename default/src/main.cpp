@@ -161,7 +161,6 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
             default: return "Consejo: Esquiva los pinchos y manten la concentracion!";
         }
     }
-
     bool init(GJGameLevel* level, bool useReplay, bool dontCreateObjects) {
         if (!PlayLayer::init(level, useReplay, dontCreateObjects)) return false;
 
@@ -203,98 +202,117 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
             m_fields->m_palaSprite->setScale(std::min(scaleX, scaleY));
             m_fields->m_palaSprite->setVisible(false);
             m_fields->m_palaSprite->setZOrder(996);
-this->addChild(m_fields->m_palaSprite);
-}
-m_fields->m_bsodLayer = CCLayerColor::create({0, 102, 204, 245});
-auto sadFace = CCLabelBMFont::create(":(", "bigFont.fnt");
-sadFace->setPosition({95.0f, winSize.height - 65.0f});
-sadFace->setScale(1.4f);
-m_fields->m_bsodLayer->addChild(sadFace);
-auto bsodTitle = CCLabelBMFont::create("Tu PC tuvo un problema y necesita reiniciarse.", "goldFont.fnt");
-bsodTitle->setPosition({winSize.width / 2.0f, winSize.height / 2.0f + 15.0f});
-bsodTitle->setScale(0.62f);
-m_fields->m_bsodLayer->addChild(bsodTitle);
-auto bsodSub = CCLabelBMFont::create("Codigo de detencion: GEOMETRY_DASH_CHAOS_CRASH", "chatFont.fnt");
-bsodSub->setPosition({winSize.width / 2.0f, winSize.height / 2.0f - 25.0f});
-bsodSub->setScale(0.85f);
-m_fields->m_bsodLayer->addChild(bsodSub);
-m_fields->m_bsodLayer->setVisible(false);
-m_fields->m_bsodLayer->setZOrder(997);
-this->addChild(m_fields->m_bsodLayer);
-m_fields->m_dvdBox = CCLayerColor::create({255, 0, 120, 235}, 125.0f, 65.0f);
-auto dvdText = CCLabelBMFont::create("DVD", "bigFont.fnt");
-dvdText->setPosition({62.5f, 32.5f});
-dvdText->setScale(0.75f);
-m_fields->m_dvdBox->addChild(dvdText);
-m_fields->m_dvdBox->setVisible(false);
-m_fields->m_dvdBox->setZOrder(998);
-this->addChild(m_fields->m_dvdBox);
-m_fields->m_hudLabel = CCLabelBMFont::create("Chaos GD Activo", "bigFont.fnt");
-m_fields->m_hudLabel->setPosition({winSize.width / 2.0f, winSize.height - 28.0f});
-m_fields->m_hudLabel->setScale(0.42f);
-m_fields->m_hudLabel->setZOrder(999);
-this->addChild(m_fields->m_hudLabel);
-m_fields->m_deathOverlay = CCLayerColor::create({15, 15, 25, 215});
-auto deathTitle = CCLabelBMFont::create("HAS MUERTO!", "bigFont.fnt");
-deathTitle->setPosition({winSize.width / 2.0f, winSize.height / 2.0f + 65.0f});
-deathTitle->setColor({255, 70, 70});
-deathTitle->setScale(0.75f);
-m_fields->m_deathOverlay->addChild(deathTitle);
-m_fields->m_deathCauseLabel = CCLabelBMFont::create("Moriste sin efectos activos", "goldFont.fnt");
-m_fields->m_deathCauseLabel->setPosition({winSize.width / 2.0f, winSize.height / 2.0f + 20.0f});
-m_fields->m_deathCauseLabel->setScale(0.55f);
-m_fields->m_deathOverlay->addChild(m_fields->m_deathCauseLabel);
-m_fields->m_deathTipLabel = CCLabelBMFont::create("Consejo: Esquiva los pinchos!", "chatFont.fnt");
-m_fields->m_deathTipLabel->setPosition({winSize.width / 2.0f, winSize.height / 2.0f - 18.0f});
-m_fields->m_deathTipLabel->setScale(0.95f);
-m_fields->m_deathOverlay->addChild(m_fields->m_deathTipLabel);
-auto retryLabel = CCLabelBMFont::create("Presiona ENTER para volver a intentar", "bigFont.fnt");
-retryLabel->setPosition({winSize.width / 2.0f, winSize.height / 2.0f - 65.0f});
-retryLabel->setColor({100, 255, 130});
-retryLabel->setScale(0.42f);
-m_fields->m_deathOverlay->addChild(retryLabel);
-m_fields->m_deathOverlay->setVisible(false);
-m_fields->m_deathOverlay->setZOrder(1000);
-this->addChild(m_fields->m_deathOverlay);
-if (m_player1) {
-m_fields->m_savedColor = m_player1->getColor();
-m_fields->m_hasSavedColor = true;
-}
-return true;
-}
-void destroyPlayer(PlayerObject* player, GameObject* obj) {
-bool wasDead = m_player1 ? m_player1->m_isDead : false;
-PlayLayer::destroyPlayer(player, obj);
-if (!wasDead && player == m_player1 && m_player1->m_isDead
-&& Mod::get()->getSettingValue("enabled")
-&& Mod::get()->getSettingValue("death-screen")) {
-std::string causeStr = (m_fields->m_activeEffectTimer > 0.0f && m_fields->m_activeEffectId > 0)
-? ("Moriste bajo el efecto: " + m_fields->m_lastEffectText)
-: "Moriste sin ningun efecto activo (Skill Issue)";
-std::string tipStr = getAdviceForEffect(m_fields->m_activeEffectId);
-if (m_fields->m_deathCauseLabel) m_fields->m_deathCauseLabel->setString(causeStr.c_str());
-if (m_fields->m_deathTipLabel) m_fields->m_deathTipLabel->setString(tipStr.c_str());
-if (m_fields->m_deathOverlay) m_fields->m_deathOverlay->setVisible(true);
-ChaosState::deathScreenVisible = true;
-}
-}
-void resetLevel() {
-ChaosState::deathScreenVisible = false;
-if (m_fields->m_deathOverlay) m_fields->m_deathOverlay->setVisible(false);
-PlayLayer::resetLevel();
-if (Mod::get()->getSettingValue("reset-on-death")) {
-cleanAllEffects();
-}
-}
-void onQuit() {
-ChaosState::deathScreenVisible = false;
-cleanAllEffects();
-if (m_fields->m_renderTex) {
-m_fields->m_renderTex->release();
-m_fields->m_renderTex = nullptr;
-}
-PlayLayer::onQuit();
-}
+            this->addChild(m_fields->m_palaSprite);
+        }
+
+        m_fields->m_bsodLayer = CCLayerColor::create({0, 102, 204, 245});
+        auto sadFace = CCLabelBMFont::create(":(", "bigFont.fnt");
+        sadFace->setPosition({95.0f, winSize.height - 65.0f});
+        sadFace->setScale(1.4f);
+        m_fields->m_bsodLayer->addChild(sadFace);
+
+        auto bsodTitle = CCLabelBMFont::create("Tu PC tuvo un problema y necesita reiniciarse.", "goldFont.fnt");
+        bsodTitle->setPosition({winSize.width / 2.0f, winSize.height / 2.0f + 15.0f});
+        bsodTitle->setScale(0.62f);
+        m_fields->m_bsodLayer->addChild(bsodTitle);
+
+        auto bsodSub = CCLabelBMFont::create("Codigo de detencion: GEOMETRY_DASH_CHAOS_CRASH", "chatFont.fnt");
+        bsodSub->setPosition({winSize.width / 2.0f, winSize.height / 2.0f - 25.0f});
+        bsodSub->setScale(0.85f);
+        m_fields->m_bsodLayer->addChild(bsodSub);
+
+        m_fields->m_bsodLayer->setVisible(false);
+        m_fields->m_bsodLayer->setZOrder(997);
+        this->addChild(m_fields->m_bsodLayer);
+
+        m_fields->m_dvdBox = CCLayerColor::create({255, 0, 120, 235}, 125.0f, 65.0f);
+        auto dvdText = CCLabelBMFont::create("DVD", "bigFont.fnt");
+        dvdText->setPosition({62.5f, 32.5f});
+        dvdText->setScale(0.75f);
+        m_fields->m_dvdBox->addChild(dvdText);
+        m_fields->m_dvdBox->setVisible(false);
+        m_fields->m_dvdBox->setZOrder(998);
+        this->addChild(m_fields->m_dvdBox);
+
+        m_fields->m_hudLabel = CCLabelBMFont::create("Chaos GD Activo", "bigFont.fnt");
+        m_fields->m_hudLabel->setPosition({winSize.width / 2.0f, winSize.height - 28.0f});
+        m_fields->m_hudLabel->setScale(0.42f);
+        m_fields->m_hudLabel->setZOrder(999);
+        this->addChild(m_fields->m_hudLabel);
+
+        m_fields->m_deathOverlay = CCLayerColor::create({15, 15, 25, 215});
+        auto deathTitle = CCLabelBMFont::create("HAS MUERTO!", "bigFont.fnt");
+        deathTitle->setPosition({winSize.width / 2.0f, winSize.height / 2.0f + 65.0f});
+        deathTitle->setColor({255, 70, 70});
+        deathTitle->setScale(0.75f);
+        m_fields->m_deathOverlay->addChild(deathTitle);
+
+        m_fields->m_deathCauseLabel = CCLabelBMFont::create("Moriste sin efectos activos", "goldFont.fnt");
+        m_fields->m_deathCauseLabel->setPosition({winSize.width / 2.0f, winSize.height / 2.0f + 20.0f});
+        m_fields->m_deathCauseLabel->setScale(0.55f);
+        m_fields->m_deathOverlay->addChild(m_fields->m_deathCauseLabel);
+
+        m_fields->m_deathTipLabel = CCLabelBMFont::create("Consejo: Esquiva los pinchos!", "chatFont.fnt");
+        m_fields->m_deathTipLabel->setPosition({winSize.width / 2.0f, winSize.height / 2.0f - 18.0f});
+        m_fields->m_deathTipLabel->setScale(0.95f);
+        m_fields->m_deathOverlay->addChild(m_fields->m_deathTipLabel);
+
+        auto retryLabel = CCLabelBMFont::create("Presiona ENTER para volver a intentar", "bigFont.fnt");
+        retryLabel->setPosition({winSize.width / 2.0f, winSize.height / 2.0f - 65.0f});
+        retryLabel->setColor({100, 255, 130});
+        retryLabel->setScale(0.42f);
+        m_fields->m_deathOverlay->addChild(retryLabel);
+
+        m_fields->m_deathOverlay->setVisible(false);
+        m_fields->m_deathOverlay->setZOrder(1000);
+        this->addChild(m_fields->m_deathOverlay);
+
+        if (m_player1) {
+            m_fields->m_savedColor = m_player1->getColor();
+            m_fields->m_hasSavedColor = true;
+        }
+
+        return true;
+    }
+
+    void destroyPlayer(PlayerObject* player, GameObject* obj) {
+        bool wasDead = m_player1 ? m_player1->m_isDead : false;
+        PlayLayer::destroyPlayer(player, obj);
+
+        if (!wasDead && player == m_player1 && m_player1->m_isDead
+            && Mod::get()->getSettingValue<bool>("enabled")
+            && Mod::get()->getSettingValue<bool>("death-screen")) {
+            std::string causeStr = (m_fields->m_activeEffectTimer > 0.0f && m_fields->m_activeEffectId > 0)
+                ? ("Moriste bajo el efecto: " + m_fields->m_lastEffectText)
+                : "Moriste sin ningun efecto activo (Skill Issue)";
+            std::string tipStr = getAdviceForEffect(m_fields->m_activeEffectId);
+
+            if (m_fields->m_deathCauseLabel) m_fields->m_deathCauseLabel->setString(causeStr.c_str());
+            if (m_fields->m_deathTipLabel) m_fields->m_deathTipLabel->setString(tipStr.c_str());
+            if (m_fields->m_deathOverlay) m_fields->m_deathOverlay->setVisible(true);
+            ChaosState::deathScreenVisible = true;
+        }
+    }
+
+    void resetLevel() {
+        ChaosState::deathScreenVisible = false;
+        if (m_fields->m_deathOverlay) m_fields->m_deathOverlay->setVisible(false);
+        PlayLayer::resetLevel();
+        if (Mod::get()->getSettingValue<bool>("reset-on-death")) {
+            cleanAllEffects();
+        }
+    }
+
+    void onQuit() {
+        ChaosState::deathScreenVisible = false;
+        cleanAllEffects();
+        if (m_fields->m_renderTex) {
+            m_fields->m_renderTex->release();
+            m_fields->m_renderTex = nullptr;
+        }
+        PlayLayer::onQuit();
+    }
+
     void cleanAllEffects() {
         ChaosState::resetAll();
         m_fields->m_activeEffectId = 0;
@@ -365,7 +383,6 @@ PlayLayer::onQuit();
             m_player1->togglePlatformerMode(false);
         }
     }
-
     void postUpdate(float dt) {
         PlayLayer::postUpdate(dt);
         if (m_fields->m_isRenderingGrid) return;
@@ -538,54 +555,60 @@ PlayLayer::onQuit();
         if (m_fields->m_activeEffectTimer > 0.0f && m_fields->m_hudLabel) {
             int activeRem = (int)std::ceil(m_fields->m_activeEffectTimer);
             if (activeRem < 1) activeRem = 1;
-m_fields->m_hudLabel->setColor({255, 220, 0});
-m_fields->m_hudLabel->setScale(0.48f);
-std::string activeStr = m_fields->m_lastEffectText + " (" + std::to_string(activeRem) + "s)";
-m_fields->m_hudLabel->setString(activeStr.c_str());
-} else if (m_fields->m_hudLabel) {
-int rem = (int)std::ceil(cd - m_fields->m_timer);
-if (rem < 0) rem = 0;
-m_fields->m_hudLabel->setColor({255, 255, 255});
-m_fields->m_hudLabel->setScale(0.38f);
-std::string countStr = "Proximo caos en: " + std::to_string(rem) + "s";
-m_fields->m_hudLabel->setString(countStr.c_str());
-}
-if (m_fields->m_timer >= cd) {
-m_fields->m_timer = 0.0f;
-triggerShapiroEffect();
-}
-}
-void triggerShapiroEffect() {
-cleanAllEffects();
-std::vector enabledPool;
-for (int i = 1; i <= 41; i++) {
-std::string key = "eff-" + std::to_string(i);
-if (Mod::get()->getSettingValue(key)) {
-enabledPool.push_back(i);
-}
-}
-if (enabledPool.empty()) {
-m_fields->m_lastEffectText = "Activa al menos 1 efecto en ajustes";
-m_fields->m_activeEffectTimer = 3.0f;
-return;
-}
-int id = enabledPool[std::rand() % enabledPool.size()];
-m_fields->m_activeEffectId = id;
-std::string msg = "Efecto #" + std::to_string(id);
-switch (id) {
-case 1: m_fields->m_fps15Mode = true; msg = "Jugar a 15 FPS"; break;
-case 2: this->setScaleX(-1.0f); msg = "Portal Espejo"; break;
-case 3: m_player1->setVisible(false); msg = "Icono Invisible"; break;
-case 4: ChaosState::randomVehicleOnJump = true; msg = "Vehiculo Aleatorio al Saltar"; break;
-case 5: m_fields->m_spinVehicle = true; msg = "Giro del Vehiculo"; break;
-case 6: CCDirector::get()->getScheduler()->setTimeScale(1.65f); msg = "Speedhack 1.65x"; break;
-case 7: CCDirector::get()->getScheduler()->setTimeScale(0.55f); msg = "Camara Lenta 0.55x"; break;
-case 8: this->pauseGame(false); msg = "Pausa del Juego"; break;
-case 9: m_player1->togglePlatformerMode(true); msg = "Modo Plataforma"; break;
-case 10:
-m_fields->m_flashbang = true;
-m_fields->m_flashAlpha = 255.0f;
-if (m_fields->m_flashOverlay) { m_fields->m_flashOverlay->setColor({255, 255, 255}); m_fields->m_flashOverlay->setOpacity(255); }
+            m_fields->m_hudLabel->setColor({255, 220, 0});
+            m_fields->m_hudLabel->setScale(0.48f);
+            std::string activeStr = m_fields->m_lastEffectText + " (" + std::to_string(activeRem) + "s)";
+            m_fields->m_hudLabel->setString(activeStr.c_str());
+        } else if (m_fields->m_hudLabel) {
+            int rem = (int)std::ceil(cd - m_fields->m_timer);
+            if (rem < 0) rem = 0;
+            m_fields->m_hudLabel->setColor({255, 255, 255});
+            m_fields->m_hudLabel->setScale(0.38f);
+            std::string countStr = "Proximo caos en: " + std::to_string(rem) + "s";
+            m_fields->m_hudLabel->setString(countStr.c_str());
+        }
+
+        if (m_fields->m_timer >= cd) {
+            m_fields->m_timer = 0.0f;
+            triggerShapiroEffect();
+        }
+    }
+
+    void triggerShapiroEffect() {
+        cleanAllEffects();
+
+        std::vector<int> enabledPool;
+        for (int i = 1; i <= 41; i++) {
+            std::string key = "eff-" + std::to_string(i);
+            if (Mod::get()->getSettingValue<bool>(key)) {
+                enabledPool.push_back(i);
+            }
+        }
+
+        if (enabledPool.empty()) {
+            m_fields->m_lastEffectText = "Activa al menos 1 efecto en ajustes";
+            m_fields->m_activeEffectTimer = 3.0f;
+            return;
+        }
+
+        int id = enabledPool[std::rand() % enabledPool.size()];
+        m_fields->m_activeEffectId = id;
+        std::string msg = "Efecto #" + std::to_string(id);
+
+        switch (id) {
+            case 1: m_fields->m_fps15Mode = true; msg = "Jugar a 15 FPS"; break;
+            case 2: this->setScaleX(-1.0f); msg = "Portal Espejo"; break;
+            case 3: m_player1->setVisible(false); msg = "Icono Invisible"; break;
+            case 4: ChaosState::randomVehicleOnJump = true; msg = "Vehiculo Aleatorio al Saltar"; break;
+            case 5: m_fields->m_spinVehicle = true; msg = "Giro del Vehiculo"; break;
+            case 6: CCDirector::get()->getScheduler()->setTimeScale(1.65f); msg = "Speedhack 1.65x"; break;
+            case 7: CCDirector::get()->getScheduler()->setTimeScale(0.55f); msg = "Camara Lenta 0.55x"; break;
+            case 8: this->pauseGame(false); msg = "Pausa del Juego"; break;
+            case 9: m_player1->togglePlatformerMode(true); msg = "Modo Plataforma"; break;
+            case 10:
+                m_fields->m_flashbang = true;
+                m_fields->m_flashAlpha = 255.0f;
+            if (m_fields->m_flashOverlay) { m_fields->m_flashOverlay->setColor({255, 255, 255}); m_fields->m_flashOverlay->setOpacity(255); }
 FMODAudioEngine::sharedEngine()->playEffect("explode_11.ogg");
 msg = "Flashbang"; break;
 case 11:

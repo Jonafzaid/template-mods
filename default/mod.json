@@ -61,7 +61,7 @@
 		"eff-18": { "type": "bool", "name": "18. Camara Borracha", "default": true },
 		"eff-19": { "type": "bool", "name": "19. Pantalla Giratoria 360", "default": true },
 		"eff-20": { "type": "bool", "name": "20. Terremoto", "default": true },
-				"eff-21": { "type": "bool", "name": "21. Zoom Extremo", "default": true },
+		"eff-21": { "type": "bool", "name": "21. Zoom Extremo", "default": true },
 		"eff-22": { "type": "bool", "name": "22. Zoom Cercano", "default": true },
 		"eff-23": { "type": "bool", "name": "23. Pantalla Gordita", "default": true },
 		"eff-24": { "type": "bool", "name": "24. Pantalla Estirada", "default": true },
@@ -81,3 +81,5 @@
 		"eff-38": { "type": "bool", "name": "38. Icono Fideo", "default": true },
 		"eff-39": { "type": "bool", "name": "39. Terremoto al Saltar", "default": true },
 		"eff-40": { "type": "bool", "name": "40. Muerte Automatica (Auto-Kill)", "default": true }
+	}
+}

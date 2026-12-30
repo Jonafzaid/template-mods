@@ -472,7 +472,8 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
             if (m_fields->m_flashAlpha < 0.0f) m_fields->m_flashAlpha = 0.0f;
             m_fields->m_flashOverlay->setOpacity((GLubyte)m_fields->m_flashAlpha);
         }
-		        if (m_fields->m_nineScreens && m_fields->m_renderTex && m_fields->m_nineGridNode) {
+
+        if (m_fields->m_nineScreens && m_fields->m_renderTex && m_fields->m_nineGridNode) {
             m_fields->m_isRenderingGrid = true;
             m_fields->m_nineGridNode->setVisible(false);
             if (m_fields->m_hudLabel) m_fields->m_hudLabel->setVisible(false);
@@ -485,8 +486,7 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
             m_fields->m_nineGridNode->setVisible(true);
             m_fields->m_isRenderingGrid = false;
         }
-
-        if (m_fields->m_dvdMode && m_fields->m_dvdBox) {
+		        if (m_fields->m_dvdMode && m_fields->m_dvdBox) {
             auto winSize = CCDirector::get()->getWinSize();
             m_fields->m_dvdBox->setVisible(true);
             m_fields->m_dvdX += m_fields->m_dvdVX * realDt;
@@ -654,6 +654,6 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
         }
 
         m_fields->m_lastEffectText = msg;
-		m_fields->m_activeEffectTimer = 8.0f;
-}
+        m_fields->m_activeEffectTimer = 8.0f;
+    }
 };

@@ -203,7 +203,7 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
             m_fields->m_palaSprite->setScale(std::min(scaleX, scaleY));
             m_fields->m_palaSprite->setVisible(false);
             m_fields->m_palaSprite->setZOrder(996);
-            this->addChild(m_fields->m_palaSprite);
+this->addChild(m_fields->m_palaSprite);
 }
 m_fields->m_bsodLayer = CCLayerColor::create({0, 102, 204, 245});
 auto sadFace = CCLabelBMFont::create(":(", "bigFont.fnt");

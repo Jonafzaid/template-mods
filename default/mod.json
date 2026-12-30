@@ -8,9 +8,14 @@
 	},
 	"id": "jonafzaid.mega-chaos-gd",
 	"name": "Mega Chaos GD",
-	"version": "v1.0.9",
+	"version": "v1.1.0",
 	"developer": "Jonafzaid",
 	"description": "40 efectos estilo Shapiroman pulidos (8s reales cada uno)",
+	"resources": {
+		"files": [
+			"pala.png"
+		]
+	},
 	"settings": {
 		"enabled": {
 			"type": "bool",
@@ -36,5 +41,4 @@
 			"description": "Si lo desactivas, los efectos siguen al reaparecer",
 			"default": true
 		}
-	}
-}
+	

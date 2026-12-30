@@ -15,6 +15,7 @@ namespace ChaosState {
     bool shakeOnJump = false;
     float jumpShakeTimer = 0.0f;
     bool deathScreenVisible = false;
+    float deathGraceTimer = 0.0f;
 
     void resetAll() {
         randomVehicleOnJump = false;
@@ -26,10 +27,14 @@ namespace ChaosState {
 class $modify(ChaosPlayer, PlayerObject) {
     void pushButton(PlayerButton btn) {
         if (ChaosState::deathScreenVisible) {
-            if (auto pl = PlayLayer::get()) {
-                ChaosState::deathScreenVisible = false;
-                pl->resetLevel();
+#ifdef GEODE_IS_ANDROID
+            if (ChaosState::deathGraceTimer <= 0.0f) {
+                if (auto pl = PlayLayer::get()) {
+                    ChaosState::deathScreenVisible = false;
+                    pl->resetLevel();
+                }
             }
+#endif
             return;
         }
         PlayerObject::pushButton(btn);
@@ -54,7 +59,7 @@ class $modify(ChaosPlayer, PlayerObject) {
 class $modify(ChaosKeyboard, CCKeyboardDispatcher) {
     bool dispatchKeyboardMSG(enumKeyCodes key, bool down, bool repeat, double timestamp) {
         if (down && !repeat && ChaosState::deathScreenVisible) {
-            if (key == enumKeyCodes::KEY_Enter || key == enumKeyCodes::KEY_Space) {
+            if (key == enumKeyCodes::KEY_Enter) {
                 if (auto pl = PlayLayer::get()) {
                     ChaosState::deathScreenVisible = false;
                     pl->resetLevel();
@@ -240,7 +245,7 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
         m_fields->m_hudLabel->setZOrder(999);
         this->addChild(m_fields->m_hudLabel);
 
-        m_fields->m_deathOverlay = CCLayerColor::create({15, 15, 25, 215});
+        m_fields->m_deathOverlay = CCLayerColor::create({15, 15, 25, 225});
         auto deathTitle = CCLabelBMFont::create("HAS MUERTO!", "bigFont.fnt");
         deathTitle->setPosition({winSize.width / 2.0f, winSize.height / 2.0f + 65.0f});
         deathTitle->setColor({255, 70, 70});
@@ -291,11 +296,14 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
             if (m_fields->m_deathTipLabel) m_fields->m_deathTipLabel->setString(tipStr.c_str());
             if (m_fields->m_deathOverlay) m_fields->m_deathOverlay->setVisible(true);
             ChaosState::deathScreenVisible = true;
+            ChaosState::deathGraceTimer = 0.6f;
         }
     }
 
     void resetLevel() {
-        ChaosState::deathScreenVisible = false;
+        if (ChaosState::deathScreenVisible) {
+            return;
+        }
         if (m_fields->m_deathOverlay) m_fields->m_deathOverlay->setVisible(false);
         PlayLayer::resetLevel();
         if (Mod::get()->getSettingValue<bool>("reset-on-death")) {
@@ -391,15 +399,20 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
             return;
         }
         if (m_fields->m_hudLabel) m_fields->m_hudLabel->setVisible(true);
+
+        float ts = CCDirector::get()->getScheduler()->getTimeScale();
+        float realDt = (ts > 0.001f) ? (dt / ts) : dt;
+
+        if (ChaosState::deathGraceTimer > 0.0f) {
+            ChaosState::deathGraceTimer -= realDt;
+        }
+
         if (m_isPaused || !m_player1 || m_player1->m_isDead) return;
 
         if (!m_fields->m_hasSavedColor) {
             m_fields->m_savedColor = m_player1->getColor();
             m_fields->m_hasSavedColor = true;
         }
-
-        float ts = CCDirector::get()->getScheduler()->getTimeScale();
-        float realDt = (ts > 0.001f) ? (dt / ts) : dt;
 
         m_fields->m_effectClock += realDt;
         m_fields->m_subTimer += realDt;

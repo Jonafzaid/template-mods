@@ -199,14 +199,23 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
         m_fields->m_flashOverlay->setZOrder(995);
         this->addChild(m_fields->m_flashOverlay);
 
-        m_fields->m_palaSprite = CCSprite::create("pala.png"_spr);
+        std::string palaPath = (Mod::get()->getResourcesDir() / "pala.png").generic_string();
+        auto img = new CCImage();
+        if (img->initWithImageFile(palaPath.c_str())) {
+            auto tex = new CCTexture2D();
+            tex->initWithImage(img);
+            m_fields->m_palaSprite = CCSprite::createWithTexture(tex);
+            tex->release();
+        }
+        img->release();
+
         if (!m_fields->m_palaSprite) {
             m_fields->m_palaSprite = CCSprite::createWithSpriteFrameName("GJ_deleteIcon_001.png");
         }
         if (m_fields->m_palaSprite) {
             m_fields->m_palaSprite->setPosition({winSize.width / 2.0f, winSize.height / 2.0f});
-            float scaleX = (winSize.width * 0.75f) / m_fields->m_palaSprite->getContentSize().width;
-            float scaleY = (winSize.height * 0.85f) / m_fields->m_palaSprite->getContentSize().height;
+            float scaleX = (winSize.width * 0.78f) / m_fields->m_palaSprite->getContentSize().width;
+            float scaleY = (winSize.height * 0.88f) / m_fields->m_palaSprite->getContentSize().height;
             m_fields->m_palaSprite->setScale(std::min(scaleX, scaleY));
             m_fields->m_palaSprite->setVisible(false);
             m_fields->m_palaSprite->setZOrder(996);
@@ -500,7 +509,12 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
             if (m_fields->m_flashAlpha < 0.0f) m_fields->m_flashAlpha = 0.0f;
             m_fields->m_flashOverlay->setOpacity((GLubyte)m_fields->m_flashAlpha);
         }
-                if (m_fields->m_nineScreens && m_fields->m_renderTex && m_fields->m_nineGridNode) {
+Usa el código con precaución.
+
+Bloque 4 (pega esto justo debajo del Bloque 3 hasta el final)
+
+cpp
+        if (m_fields->m_nineScreens && m_fields->m_renderTex && m_fields->m_nineGridNode) {
             m_fields->m_isRenderingGrid = true;
             m_fields->m_nineGridNode->setVisible(false);
             if (m_fields->m_hudLabel) m_fields->m_hudLabel->setVisible(false);
@@ -633,7 +647,7 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
                 if (m_fields->m_flashOverlay) { m_fields->m_flashOverlay->setColor({255, 255, 255}); m_fields->m_flashOverlay->setOpacity(255); }
                 FMODAudioEngine::sharedEngine()->playEffect("explode_11.ogg");
                 msg = "Flashbang"; break;
-            case 11:
+            case 11: {
                 m_fields->m_screamerTimer = 2.5f;
                 if (m_fields->m_flashOverlay) { m_fields->m_flashOverlay->setColor({180, 0, 0}); m_fields->m_flashOverlay->setOpacity(170); }
                 if (!m_fields->m_audioBoosted) {
@@ -642,10 +656,12 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
                     m_fields->m_audioBoosted = true;
                 }
                 FMODAudioEngine::sharedEngine()->setEffectsVolume(3.5f);
+                std::string tuboPath = (Mod::get()->getResourcesDir() / "tubo.ogg").generic_string();
                 for (int k = 0; k < 4; k++) {
-                    FMODAudioEngine::sharedEngine()->playEffect("tubo.ogg"_spr);
+                    FMODAudioEngine::sharedEngine()->playEffect(tuboPath.c_str());
                 }
                 msg = "Screamer (LA PALA + TUBO)"; break;
+            }
             case 12: m_fields->m_nineScreens = true; msg = "9 Pantallas"; break;
             case 13:
                 if (m_fields->m_bsodLayer) m_fields->m_bsodLayer->setVisible(true);
@@ -680,7 +696,7 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
             case 36: this->setScale(1.35f); this->setSkewX(18.0f); msg = "Perspectiva Star Wars"; break;
             case 37: m_fields->m_pancakeIcon = true; msg = "Icono Panqueque"; break;
             case 38: m_fields->m_noodleIcon = true; msg = "Icono Fideo"; break;
-            case 39: ChaosState::shakeOnJump = true; msg = "Terremoto al Saltar"; break;
+case 39: ChaosState::shakeOnJump = true; msg = "Terremoto al Saltar"; break;
 case 40: this->destroyPlayer(m_player1, nullptr); msg = "Muerte Automatica (Auto-Kill)"; break;
 case 41:
 m_fields->m_earrapeMode = true;

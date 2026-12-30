@@ -87,6 +87,9 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
 
         ccColor3B m_savedColor = {255, 255, 255};
         bool m_hasSavedColor = false;
+        float m_savedMusicVol = 1.0f;
+        float m_savedSfxVol = 1.0f;
+        bool m_audioBoosted = false;
 
         int m_activeEffectId = 0;
         std::string m_lastEffectText = "";
@@ -320,6 +323,14 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
         }
         PlayLayer::onQuit();
     }
+    void restoreAudioIfBoosted() {
+        if (m_fields->m_audioBoosted) {
+            FMODAudioEngine::sharedEngine()->setBackgroundMusicVolume(m_fields->m_savedMusicVol);
+            FMODAudioEngine::sharedEngine()->setEffectsVolume(m_fields->m_savedSfxVol);
+            m_fields->m_audioBoosted = false;
+        }
+    }
+
     void cleanAllEffects() {
         ChaosState::resetAll();
         m_fields->m_activeEffectId = 0;
@@ -354,8 +365,7 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
         this->setPosition({0.0f, 0.0f});
         CCDirector::get()->getScheduler()->setTimeScale(1.0f);
         FMODAudioEngine::sharedEngine()->resumeAllMusic();
-        FMODAudioEngine::sharedEngine()->setBackgroundMusicVolume(1.0f);
-        FMODAudioEngine::sharedEngine()->setEffectsVolume(1.0f);
+        restoreAudioIfBoosted();
 
         if (m_fields->m_nineGridNode) m_fields->m_nineGridNode->setVisible(false);
         if (m_fields->m_palaSprite) m_fields->m_palaSprite->setVisible(false);
@@ -451,7 +461,7 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
             if (m_fields->m_screamerTimer <= 0.0f) {
                 if (m_fields->m_palaSprite) m_fields->m_palaSprite->setVisible(false);
                 if (m_fields->m_flashOverlay) m_fields->m_flashOverlay->setOpacity(0);
-                FMODAudioEngine::sharedEngine()->setEffectsVolume(1.0f);
+                restoreAudioIfBoosted();
             }
         }
 
@@ -626,6 +636,11 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
             case 11:
                 m_fields->m_screamerTimer = 2.5f;
                 if (m_fields->m_flashOverlay) { m_fields->m_flashOverlay->setColor({180, 0, 0}); m_fields->m_flashOverlay->setOpacity(170); }
+                if (!m_fields->m_audioBoosted) {
+                    m_fields->m_savedMusicVol = FMODAudioEngine::sharedEngine()->getBackgroundMusicVolume();
+                    m_fields->m_savedSfxVol = FMODAudioEngine::sharedEngine()->getEffectsVolume();
+                    m_fields->m_audioBoosted = true;
+                }
                 FMODAudioEngine::sharedEngine()->setEffectsVolume(3.5f);
                 for (int k = 0; k < 4; k++) {
                     FMODAudioEngine::sharedEngine()->playEffect("tubo.ogg"_spr);
@@ -666,11 +681,16 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
             case 37: m_fields->m_pancakeIcon = true; msg = "Icono Panqueque"; break;
             case 38: m_fields->m_noodleIcon = true; msg = "Icono Fideo"; break;
             case 39: ChaosState::shakeOnJump = true; msg = "Terremoto al Saltar"; break;
-            case 40: this->destroyPlayer(m_player1, nullptr); msg = "Muerte Automatica (Auto-Kill)"; break;
-            case 41:
-                m_fields->m_earrapeMode = true;
-                FMODAudioEngine::sharedEngine()->setBackgroundMusicVolume(3.5f);
-            FMODAudioEngine::sharedEngine()->setEffectsVolume(3.5f);
+case 40: this->destroyPlayer(m_player1, nullptr); msg = "Muerte Automatica (Auto-Kill)"; break;
+case 41:
+m_fields->m_earrapeMode = true;
+if (!m_fields->m_audioBoosted) {
+m_fields->m_savedMusicVol = FMODAudioEngine::sharedEngine()->getBackgroundMusicVolume();
+m_fields->m_savedSfxVol = FMODAudioEngine::sharedEngine()->getEffectsVolume();
+m_fields->m_audioBoosted = true;
+}
+FMODAudioEngine::sharedEngine()->setBackgroundMusicVolume(3.5f);
+FMODAudioEngine::sharedEngine()->setEffectsVolume(3.5f);
 msg = "Audio Saturado (Earrape)"; break;
 }
 m_fields->m_lastEffectText = msg;

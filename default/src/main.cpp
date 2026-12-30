@@ -1,4 +1,90 @@
-#include <Geode/Geode.hpp>
+{
+	"geode": "5.11.2",
+	"gd": {
+		"win": "2.2081",
+		"android": "2.2081",
+		"mac": "2.2081",
+		"ios": "2.2081"
+	},
+	"id": "jonafzaid.mega-chaos-gd",
+	"name": "Mega Chaos GD",
+	"version": "v1.2.1",
+	"developer": "Jonafzaid",
+	"description": "40 efectos estilo Shapiroman + pantalla de muerte con consejos",
+	"settings": {
+		"enabled": {
+			"type": "bool",
+			"name": "Activar Mod",
+			"description": "Enciende o apaga los efectos aleatorios",
+			"default": true
+		},
+		"cooldown": {
+			"type": "float",
+			"name": "Tiempo entre efectos (segundos)",
+			"description": "Cada cuantos segundos ocurre un efecto aleatorio",
+			"default": 12.0,
+			"min": 8.0,
+			"max": 60.0,
+			"control": {
+				"slider": true,
+				"slider-step": 1.0
+			}
+		},
+		"reset-on-death": {
+			"type": "bool",
+			"name": "Limpiar efectos al morir",
+			"description": "Si lo desactivas, los efectos siguen al reaparecer",
+			"default": true
+		},
+		"death-screen": {
+			"type": "bool",
+			"name": "Pantalla de muerte con consejos",
+			"description": "Muestra con que efecto moriste y como evitarlo (Enter para reintentar)",
+			"default": true
+		},
+		"eff-1": { "type": "bool", "name": "1. Jugar a 15 FPS", "default": true },
+		"eff-2": { "type": "bool", "name": "2. Portal Espejo", "default": true },
+		"eff-3": { "type": "bool", "name": "3. Icono Invisible", "default": true },
+		"eff-4": { "type": "bool", "name": "4. Vehiculo Aleatorio al Saltar", "default": true },
+		"eff-5": { "type": "bool", "name": "5. Giro del Vehiculo", "default": true },
+		"eff-6": { "type": "bool", "name": "6. Speedhack 1.65x", "default": true },
+		"eff-7": { "type": "bool", "name": "7. Camara Lenta 0.55x", "default": true },
+		"eff-8": { "type": "bool", "name": "8. Pausa del Juego", "default": true },
+		"eff-9": { "type": "bool", "name": "9. Modo Plataforma", "default": true },
+		"eff-10": { "type": "bool", "name": "10. Flashbang", "default": true },
+		"eff-11": { "type": "bool", "name": "11. 9 Pantallas", "default": true },
+		"eff-12": { "type": "bool", "name": "12. Pantallazo Azul (BSOD)", "default": true },
+		"eff-13": { "type": "bool", "name": "13. Logo DVD Rebotando", "default": true },
+		"eff-14": { "type": "bool", "name": "14. Filtro Game Boy", "default": true },
+		"eff-15": { "type": "bool", "name": "15. Pantalla de Cabeza (180)", "default": true },
+		"eff-16": { "type": "bool", "name": "16. Espejo Vertical", "default": true },
+		"eff-17": { "type": "bool", "name": "17. Camara Borracha", "default": true },
+		"eff-18": { "type": "bool", "name": "18. Pantalla Giratoria 360", "default": true },
+		"eff-19": { "type": "bool", "name": "19. Terremoto", "default": true },
+		"eff-20": { "type": "bool", "name": "20. Zoom Extremo", "default": true },
+		"eff-21": { "type": "bool", "name": "21. Zoom Cercano", "default": true },
+		"eff-22": { "type": "bool", "name": "22. Pantalla Gordita", "default": true },
+		"eff-23": { "type": "bool", "name": "23. Pantalla Estirada", "default": true },
+		"eff-24": { "type": "bool", "name": "24. Apagon Total", "default": true },
+		"eff-25": { "type": "bool", "name": "25. Icono Parpadeante", "default": true },
+		"eff-26": { "type": "bool", "name": "26. Icono Gigante", "default": true },
+		"eff-27": { "type": "bool", "name": "27. Modo Mini", "default": true },
+		"eff-28": { "type": "bool", "name": "28. Gravedad Invertida", "default": true },
+		"eff-29": { "type": "bool", "name": "29. Disco 80s Arcoiris", "default": true },
+		"eff-30": { "type": "bool", "name": "30. Gravedad Lunar", "default": true },
+		"eff-31": { "type": "bool", "name": "31. Gravedad Pesada", "default": true },
+		"eff-32": { "type": "bool", "name": "32. Zoom Respiracion", "default": true },
+		"eff-33": { "type": "bool", "name": "33. Efecto Gelatina", "default": true },
+		"eff-34": { "type": "bool", "name": "34. Wave Forzado", "default": true },
+		"eff-35": { "type": "bool", "name": "35. Perspectiva Star Wars", "default": true },
+		"eff-36": { "type": "bool", "name": "36. Icono Panqueque", "default": true },
+		"eff-37": { "type": "bool", "name": "37. Icono Fideo", "default": true },
+		"eff-38": { "type": "bool", "name": "38. Terremoto al Saltar", "default": true },
+		"eff-39": { "type": "bool", "name": "39. Muerte Automatica (Auto-Kill)", "default": true },
+		"eff-40": { "type": "bool", "name": "40. Audio Saturado (Earrape)", "default": true }
+	}
+}
+                    #include <Geode/Geode.hpp>
 #include <Geode/modify/PlayLayer.hpp>
 #include <Geode/modify/PlayerObject.hpp>
 #include <Geode/modify/CCKeyboardDispatcher.hpp>
@@ -80,15 +166,14 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
         CCLayerColor* m_deathOverlay = nullptr;
         CCLabelBMFont* m_deathCauseLabel = nullptr;
         CCLabelBMFont* m_deathTipLabel = nullptr;
-        CCSprite* m_palaSprite = nullptr;
         CCRenderTexture* m_renderTex = nullptr;
         CCNode* m_nineGridNode = nullptr;
         bool m_isRenderingGrid = false;
 
         ccColor3B m_savedColor = {255, 255, 255};
         bool m_hasSavedColor = false;
-        float m_savedMusicVol = 1.0f;
-        float m_savedSfxVol = 1.0f;
+        float m_savedMusicVol = 0.5f;
+        float m_savedSfxVol = 0.5f;
         bool m_audioBoosted = false;
 
         int m_activeEffectId = 0;
@@ -120,7 +205,6 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
         bool m_noodleIcon = false;
         bool m_giantIcon = false;
         bool m_earrapeMode = false;
-        float m_screamerTimer = 0.0f;
     };
 
     std::string getAdviceForEffect(int id) {
@@ -135,42 +219,48 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
             case 8: return "Consejo: Ten el dedo listo para reanudar y mantener el ritmo.";
             case 9: return "Consejo: En modo plataforma tienes que mantener presionado para avanzar.";
             case 10: return "Consejo: Memoriza los siguientes 2 segundos del nivel antes de quedar ciego.";
-            case 11: return "Consejo: Que no te asuste la pala; sigue el ritmo de la musica.";
-            case 12: return "Consejo: Enfoca la vista unicamente en el cuadro del centro.";
-            case 13: return "Consejo: Es falso! Sigue saltando de memoria hasta que se quite.";
-            case 14: return "Consejo: No te distraigas mirando si el cuadro DVD pega en la esquina.";
-            case 15: return "Consejo: El filtro verde no cambia fisicas, juega normal.";
-            case 16: return "Consejo: Voltea tu mente (o tu cabeza) 180 grados.";
-            case 17: return "Consejo: Ahora el techo es tu suelo; lee de arriba hacia abajo.";
-            case 18: return "Consejo: Fija la mirada en tu icono y no en los bordes que se mueven.";
-            case 19: return "Consejo: Usa el centro de la pantalla como eje y no pierdas el ritmo.";
-            case 20: return "Consejo: Ignora el temblor de camara, las plataformas siguen quietas.";
-            case 21: return "Consejo: Con tanto zoom tendras menos tiempo de reaccion; salta rapido.";
-            case 22: return "Consejo: Aprovecha el zoom cercano para ver mejor los pinchos.";
-            case 23: return "Consejo: Aunque se vea ancho, las distancias de salto son las mismas.";
-            case 24: return "Consejo: Aunque se vea estirado, tu hitbox no cambio.";
-            case 25: return "Consejo: Guiate por los brillos y el ritmo de la cancion.";
-            case 26: return "Consejo: Calcula tu posicion entre cada parpadeo del icono.";
-            case 27: return "Consejo: Tu hitbox sigue siendo normal aunque te veas gigante.";
-            case 28: return "Consejo: Recuerda que en mini saltas menos alto pero caes mas rapido.";
-            case 29: return "Consejo: Preparate para saltar hacia abajo apenas cambie la gravedad.";
-            case 30: return "Consejo: Que los colores disco no te hipnoticen; mira los pinchos.";
-            case 31: return "Consejo: Salta mucho antes porque flotaras el doble en el aire.";
-            case 32: return "Consejo: Con gravedad pesada caeras muy rapido; salta al borde.";
-            case 33: return "Consejo: No te marees con el zoom y manten el timing.";
-            case 34: return "Consejo: Ignora la deformacion de gelatina y sigue la musica.";
-            case 35: return "Consejo: Haz zig-zag corto para sobrevivir con el Wave forzado.";
-            case 36: return "Consejo: Calcula la inclinacion antes de saltar sobre pinchos.";
-            case 37: return "Consejo: Te ves aplastado pero tu altura de salto sigue igual.";
-            case 38: return "Consejo: Te ves flaco pero tu ancho de colision no cambio.";
-            case 39: return "Consejo: Haz clics limpios y no entres en panico por la sacudida.";
-            case 40: return "Consejo: Este era muerte segura... F en el chat.";
-            case 41: return "Consejo: Baja un poco el volumen si te satura los oidos!";
+            case 11: return "Consejo: Enfoca la vista unicamente en el cuadro del centro.";
+            case 12: return "Consejo: Es falso! Sigue saltando de memoria hasta que se quite.";
+            case 13: return "Consejo: No te distraigas mirando si el cuadro DVD pega en la esquina.";
+            case 14: return "Consejo: El filtro verde no cambia fisicas, juega normal.";
+            case 15: return "Consejo: Voltea tu mente (o tu cabeza) 180 grados.";
+            case 16: return "Consejo: Ahora el techo es tu suelo; lee de arriba hacia abajo.";
+            case 17: return "Consejo: Fija la mirada en tu icono y no en los bordes que se mueven.";
+            case 18: return "Consejo: Usa el centro de la pantalla como eje y no pierdas el ritmo.";
+            case 19: return "Consejo: Ignora el temblor de camara, las plataformas siguen quietas.";
+            case 20: return "Consejo: Con tanto zoom tendras menos tiempo de reaccion; salta rapido.";
+            case 21: return "Consejo: Aprovecha el zoom cercano para ver mejor los pinchos.";
+            case 22: return "Consejo: Aunque se vea ancho, las distancias de salto son las mismas.";
+            case 23: return "Consejo: Aunque se vea estirado, tu hitbox no cambio.";
+            case 24: return "Consejo: Guiate por los brillos y el ritmo de la cancion.";
+            case 25: return "Consejo: Calcula tu posicion entre cada parpadeo del icono.";
+            case 26: return "Consejo: Tu hitbox sigue siendo normal aunque te veas gigante.";
+            case 27: return "Consejo: Recuerda que en mini saltas menos alto pero caes mas rapido.";
+            case 28: return "Consejo: Preparate para saltar hacia abajo apenas cambie la gravedad.";
+            case 29: return "Consejo: Que los colores disco no te hipnoticen; mira los pinchos.";
+            case 30: return "Consejo: Salta mucho antes porque flotaras el doble en el aire.";
+            case 31: return "Consejo: Con gravedad pesada caeras muy rapido; salta al borde.";
+            case 32: return "Consejo: No te marees con el zoom y manten el timing.";
+            case 33: return "Consejo: Ignora la deformacion de gelatina y sigue la musica.";
+            case 34: return "Consejo: Haz zig-zag corto para sobrevivir con el Wave forzado.";
+            case 35: return "Consejo: Calcula la inclinacion antes de saltar sobre pinchos.";
+            case 36: return "Consejo: Te ves aplastado pero tu altura de salto sigue igual.";
+            case 37: return "Consejo: Te ves flaco pero tu ancho de colision no cambio.";
+            case 38: return "Consejo: Haz clics limpios y no entres en panico por la sacudida.";
+            case 39: return "Consejo: Este era muerte segura... F en el chat.";
+            case 40: return "Consejo: Baja un poco el volumen si te satura los oidos!";
             default: return "Consejo: Esquiva los pinchos y manten la concentracion!";
         }
     }
-    bool init(GJGameLevel* level, bool useReplay, bool dontCreateObjects) {
+                        bool init(GJGameLevel* level, bool useReplay, bool dontCreateObjects) {
         if (!PlayLayer::init(level, useReplay, dontCreateObjects)) return false;
+
+        if (FMODAudioEngine::sharedEngine()->getEffectsVolume() > 1.0f) {
+            FMODAudioEngine::sharedEngine()->setEffectsVolume(0.5f);
+        }
+        if (FMODAudioEngine::sharedEngine()->getBackgroundMusicVolume() > 1.0f) {
+            FMODAudioEngine::sharedEngine()->setBackgroundMusicVolume(0.5f);
+        }
 
         std::srand((unsigned int)std::time(nullptr));
         auto winSize = CCDirector::get()->getWinSize();
@@ -198,29 +288,6 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
         m_fields->m_flashOverlay = CCLayerColor::create({255, 255, 255, 0});
         m_fields->m_flashOverlay->setZOrder(995);
         this->addChild(m_fields->m_flashOverlay);
-
-        std::string palaPath = (Mod::get()->getResourcesDir() / "pala.png").generic_string();
-        auto img = new CCImage();
-        if (img->initWithImageFile(palaPath.c_str())) {
-            auto tex = new CCTexture2D();
-            tex->initWithImage(img);
-            m_fields->m_palaSprite = CCSprite::createWithTexture(tex);
-            tex->release();
-        }
-        img->release();
-
-        if (!m_fields->m_palaSprite) {
-            m_fields->m_palaSprite = CCSprite::createWithSpriteFrameName("GJ_deleteIcon_001.png");
-        }
-        if (m_fields->m_palaSprite) {
-            m_fields->m_palaSprite->setPosition({winSize.width / 2.0f, winSize.height / 2.0f});
-            float scaleX = (winSize.width * 0.78f) / m_fields->m_palaSprite->getContentSize().width;
-            float scaleY = (winSize.height * 0.88f) / m_fields->m_palaSprite->getContentSize().height;
-            m_fields->m_palaSprite->setScale(std::min(scaleX, scaleY));
-            m_fields->m_palaSprite->setVisible(false);
-            m_fields->m_palaSprite->setZOrder(996);
-            this->addChild(m_fields->m_palaSprite);
-        }
 
         m_fields->m_bsodLayer = CCLayerColor::create({0, 102, 204, 245});
         auto sadFace = CCLabelBMFont::create(":(", "bigFont.fnt");
@@ -332,7 +399,7 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
         }
         PlayLayer::onQuit();
     }
-    void restoreAudioIfBoosted() {
+                        void restoreAudioIfBoosted() {
         if (m_fields->m_audioBoosted) {
             FMODAudioEngine::sharedEngine()->setBackgroundMusicVolume(m_fields->m_savedMusicVol);
             FMODAudioEngine::sharedEngine()->setEffectsVolume(m_fields->m_savedSfxVol);
@@ -363,7 +430,6 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
         m_fields->m_noodleIcon = false;
         m_fields->m_giantIcon = false;
         m_fields->m_earrapeMode = false;
-        m_fields->m_screamerTimer = 0.0f;
 
         this->setRotation(0.0f);
         this->setScale(1.0f);
@@ -377,7 +443,6 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
         restoreAudioIfBoosted();
 
         if (m_fields->m_nineGridNode) m_fields->m_nineGridNode->setVisible(false);
-        if (m_fields->m_palaSprite) m_fields->m_palaSprite->setVisible(false);
 
         if (m_fields->m_flashOverlay) {
             m_fields->m_flashOverlay->setColor({255, 255, 255});
@@ -458,22 +523,6 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
             }
         }
 
-        if (m_fields->m_screamerTimer > 0.0f) {
-            m_fields->m_screamerTimer -= realDt;
-            float sx = (float)((std::rand() % 24) - 12);
-            float sy = (float)((std::rand() % 24) - 12);
-            auto winSize = CCDirector::get()->getWinSize();
-            if (m_fields->m_palaSprite) {
-                m_fields->m_palaSprite->setVisible(true);
-                m_fields->m_palaSprite->setPosition({winSize.width / 2.0f + sx, winSize.height / 2.0f + sy});
-            }
-            if (m_fields->m_screamerTimer <= 0.0f) {
-                if (m_fields->m_palaSprite) m_fields->m_palaSprite->setVisible(false);
-                if (m_fields->m_flashOverlay) m_fields->m_flashOverlay->setOpacity(0);
-                restoreAudioIfBoosted();
-            }
-        }
-
         if (m_fields->m_fps15Mode) {
             m_fields->m_fpsAccum += realDt;
             if (m_fields->m_fpsAccum >= (1.0f / 15.0f)) {
@@ -509,8 +558,7 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
             if (m_fields->m_flashAlpha < 0.0f) m_fields->m_flashAlpha = 0.0f;
             m_fields->m_flashOverlay->setOpacity((GLubyte)m_fields->m_flashAlpha);
         }
-        
-        if (m_fields->m_nineScreens && m_fields->m_renderTex && m_fields->m_nineGridNode) {
+                if (m_fields->m_nineScreens && m_fields->m_renderTex && m_fields->m_nineGridNode) {
             m_fields->m_isRenderingGrid = true;
             m_fields->m_nineGridNode->setVisible(false);
             if (m_fields->m_hudLabel) m_fields->m_hudLabel->setVisible(false);
@@ -610,7 +658,7 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
         cleanAllEffects();
 
         std::vector<int> enabledPool;
-        for (int i = 1; i <= 41; i++) {
+        for (int i = 1; i <= 40; i++) {
             std::string key = "eff-" + std::to_string(i);
             if (Mod::get()->getSettingValue<bool>(key)) {
                 enabledPool.push_back(i);
@@ -643,68 +691,53 @@ class $modify(MegaChaosPlayLayer, PlayLayer) {
                 if (m_fields->m_flashOverlay) { m_fields->m_flashOverlay->setColor({255, 255, 255}); m_fields->m_flashOverlay->setOpacity(255); }
                 FMODAudioEngine::sharedEngine()->playEffect("explode_11.ogg");
                 msg = "Flashbang"; break;
-            case 11: {
-                m_fields->m_screamerTimer = 2.5f;
-                if (m_fields->m_flashOverlay) { m_fields->m_flashOverlay->setColor({180, 0, 0}); m_fields->m_flashOverlay->setOpacity(170); }
-                if (!m_fields->m_audioBoosted) {
-                    m_fields->m_savedMusicVol = FMODAudioEngine::sharedEngine()->getBackgroundMusicVolume();
-                    m_fields->m_savedSfxVol = FMODAudioEngine::sharedEngine()->getEffectsVolume();
-                    m_fields->m_audioBoosted = true;
-                }
-                FMODAudioEngine::sharedEngine()->setEffectsVolume(3.5f);
-                std::string tuboPath = (Mod::get()->getResourcesDir() / "tubo.ogg").generic_string();
-                for (int k = 0; k < 4; k++) {
-                    FMODAudioEngine::sharedEngine()->playEffect(tuboPath.c_str());
-                }
-                msg = "Screamer (LA PALA + TUBO)"; break;
-            }
-            case 12: m_fields->m_nineScreens = true; msg = "9 Pantallas"; break;
-            case 13:
+            case 11: m_fields->m_nineScreens = true; msg = "9 Pantallas"; break;
+            case 12:
                 if (m_fields->m_bsodLayer) m_fields->m_bsodLayer->setVisible(true);
                 msg = "Pantallazo Azul (BSOD)"; break;
-            case 14: m_fields->m_dvdMode = true; msg = "Logo DVD Rebotando"; break;
-            case 15:
+            case 13: m_fields->m_dvdMode = true; msg = "Logo DVD Rebotando"; break;
+            case 14:
                 if (m_fields->m_flashOverlay) { m_fields->m_flashOverlay->setColor({40, 175, 40}); m_fields->m_flashOverlay->setOpacity(115); }
                 m_player1->setColor({155, 188, 15});
                 msg = "Filtro Game Boy"; break;
-            case 16: this->setRotation(180.0f); msg = "Pantalla de Cabeza (180)"; break;
-            case 17: this->setScaleY(-1.0f); msg = "Espejo Vertical"; break;
-            case 18: m_fields->m_drunkCam = true; msg = "Camara Borracha"; break;
-            case 19: m_fields->m_spinScreen = true; msg = "Pantalla Giratoria 360"; break;
-            case 20: m_fields->m_permaShake = true; msg = "Terremoto"; break;
-            case 21: this->setScale(2.2f); msg = "Zoom Extremo"; break;
-            case 22: this->setScale(1.6f); msg = "Zoom Cercano"; break;
-            case 23: this->setScaleX(1.6f); this->setScaleY(1.0f); msg = "Pantalla Gordita"; break;
-            case 24: this->setScaleX(1.0f); this->setScaleY(1.6f); msg = "Pantalla Estirada"; break;
-            case 25:
+            case 15: this->setRotation(180.0f); msg = "Pantalla de Cabeza (180)"; break;
+            case 16: this->setScaleY(-1.0f); msg = "Espejo Vertical"; break;
+            case 17: m_fields->m_drunkCam = true; msg = "Camara Borracha"; break;
+            case 18: m_fields->m_spinScreen = true; msg = "Pantalla Giratoria 360"; break;
+            case 19: m_fields->m_permaShake = true; msg = "Terremoto"; break;
+            case 20: this->setScale(2.2f); msg = "Zoom Extremo"; break;
+            case 21: this->setScale(1.6f); msg = "Zoom Cercano"; break;
+            case 22: this->setScaleX(1.6f); this->setScaleY(1.0f); msg = "Pantalla Gordita"; break;
+            case 23: this->setScaleX(1.0f); this->setScaleY(1.6f); msg = "Pantalla Estirada"; break;
+            case 24:
                 if (m_fields->m_flashOverlay) { m_fields->m_flashOverlay->setColor({0, 0, 0}); m_fields->m_flashOverlay->setOpacity(235); }
                 msg = "Apagon Total"; break;
-            case 26: m_fields->m_blinkIcon = true; msg = "Icono Parpadeante"; break;
-            case 27: m_fields->m_giantIcon = true; msg = "Icono Gigante"; break;
-            case 28: m_player1->togglePlayerScale(true, true); msg = "Modo Mini"; break;
-            case 29: m_player1->flipGravity(!m_player1->m_isUpsideDown, true); msg = "Gravedad Invertida"; break;
-            case 30: m_fields->m_rainbowIcon = true; msg = "Disco 80s Arcoiris"; break;
-            case 31: m_player1->m_gravityMod = 0.45f; msg = "Gravedad Lunar"; break;
-            case 32: m_player1->m_gravityMod = 1.9f; msg = "Gravedad Pesada"; break;
-            case 33: m_fields->m_breathZoom = true; msg = "Zoom Respiracion"; break;
-            case 34: m_fields->m_jellyScreen = true; msg = "Efecto Gelatina"; break;
-            case 35: m_player1->toggleDartMode(true, true); msg = "Wave Forzado"; break;
-            case 36: this->setScale(1.35f); this->setSkewX(18.0f); msg = "Perspectiva Star Wars"; break;
-            case 37: m_fields->m_pancakeIcon = true; msg = "Icono Panqueque"; break;
-            case 38: m_fields->m_noodleIcon = true; msg = "Icono Fideo"; break;
-case 39: ChaosState::shakeOnJump = true; msg = "Terremoto al Saltar"; break;
-case 40: this->destroyPlayer(m_player1, nullptr); msg = "Muerte Automatica (Auto-Kill)"; break;
-case 41:
-m_fields->m_earrapeMode = true;
-if (!m_fields->m_audioBoosted) {
-m_fields->m_savedMusicVol = FMODAudioEngine::sharedEngine()->getBackgroundMusicVolume();
-m_fields->m_savedSfxVol = FMODAudioEngine::sharedEngine()->getEffectsVolume();
-m_fields->m_audioBoosted = true;
-}
-FMODAudioEngine::sharedEngine()->setBackgroundMusicVolume(3.5f);
-FMODAudioEngine::sharedEngine()->setEffectsVolume(3.5f);
-msg = "Audio Saturado (Earrape)"; break;
-}
+            case 25: m_fields->m_blinkIcon = true; msg = "Icono Parpadeante"; break;
+            case 26: m_fields->m_giantIcon = true; msg = "Icono Gigante"; break;
+            case 27: m_player1->togglePlayerScale(true, true); msg = "Modo Mini"; break;
+            case 28: m_player1->flipGravity(!m_player1->m_isUpsideDown, true); msg = "Gravedad Invertida"; break;
+            case 29: m_fields->m_rainbowIcon = true; msg = "Disco 80s Arcoiris"; break;
+            case 30: m_player1->m_gravityMod = 0.45f; msg = "Gravedad Lunar"; break;
+            case 31: m_player1->m_gravityMod = 1.9f; msg = "Gravedad Pesada"; break;
+            case 32: m_fields->m_breathZoom = true; msg = "Zoom Respiracion"; break;
+            case 33: m_fields->m_jellyScreen = true; msg = "Efecto Gelatina"; break;
+            case 34: m_player1->toggleDartMode(true, true); msg = "Wave Forzado"; break;
+            case 35: this->setScale(1.35f); this->setSkewX(18.0f); msg = "Perspectiva Star Wars"; break;
+            case 36: m_fields->m_pancakeIcon = true; msg = "Icono Panqueque"; break;
+            case 37: m_fields->m_noodleIcon = true; msg = "Icono Fideo"; break;
+            case 38: ChaosState::shakeOnJump = true; msg = "Terremoto al Saltar"; break;
+            case 39: this->destroyPlayer(m_player1, nullptr); msg = "Muerte Automatica (Auto-Kill)"; break;
+            case 40:
+                m_fields->m_earrapeMode = true;
+                if (!m_fields->m_audioBoosted) {
+                    m_fields->m_savedMusicVol = std::min(1.0f, FMODAudioEngine::sharedEngine()->getBackgroundMusicVolume());
+                    m_fields->m_savedSfxVol = std::min(1.0f, FMODAudioEngine::sharedEngine()->getEffectsVolume());
+                    m_fields->m_audioBoosted = true;
+                }
+                FMODAudioEngine::sharedEngine()->setBackgroundMusicVolume(2.0f);
+                FMODAudioEngine::sharedEngine()->setEffectsVolume(2.0f);
+                msg = "Audio Saturado (Earrape)"; break;
+        }
 m_fields->m_lastEffectText = msg;
 m_fields->m_activeEffectTimer = 8.0f;
 }
